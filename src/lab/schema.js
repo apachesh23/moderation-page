@@ -89,7 +89,7 @@ export const LAB_SCHEMA = [
         key: 'savePlacement',
         label: 'Кнопки Save',
         type: 'segment',
-        default: 'auto',
+        default: 'floating',
         options: [
           { value: 'card', label: 'В Actions' },
           { value: 'auto', label: 'Авто' },
