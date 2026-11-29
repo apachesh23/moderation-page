@@ -1,0 +1,201 @@
+import { useCallback, useRef, useState } from 'react';
+import { Icon } from './Icon.jsx';
+import { AdditionalProperties } from './AdditionalProperties.jsx';
+import { CopyMenu } from './CopyMenu.jsx';
+import { TextField, PickerField } from './Field.jsx';
+import { Picker } from './Picker.jsx';
+import { DimensionsTable } from './DimensionsTable.jsx';
+import { useLab } from '../lab/LabContext.jsx';
+import { useProduct } from '../data/useProduct.js';
+import { useDims } from '../data/DimsContext.jsx';
+import { RETAILERS, getCategories, STATUSES, BP_COMMENTS, MOD_COMMENTS } from '../data/mock.js';
+
+function Disclosure({ title, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="disclosure">
+      <button type="button" className="disclosure-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {title}
+        <Icon name="chevronDown" size={14} strokeWidth={2.2} className={open ? 'rot' : ''} />
+      </button>
+      {open && <div className="disclosure-body">{children}</div>}
+    </div>
+  );
+}
+
+const PUBLISHED = [{ id: 'True', label: 'True' }, { id: 'False', label: 'False' }];
+
+/*
+ * Раскладка повторяет оригинал на сетке из 10 колонок:
+ *   ряд 1:   Retailer | Brand | Category | Notes | Комментарий для БП   (по 2 колонки)
+ *   ряды 2-4 слева (1-6):  Comments + Комментарии / Status + External Id + Name / Tags · Published · Weight
+ *   ряды 2-4 справа (7-10): таблица размеров
+ */
+// Name и размеры от парсера берутся из мок-товара (products.js). Name можно поменять вручную, parsed-имя остаётся видно под полем.
+
+export function ProductHeader() {
+  const { lab } = useLab();
+  const product = useProduct();
+  const PARSED_NAME = product.name;
+  const [f, setF] = useState({
+    retailer: product.retailer,
+    brand: '',
+    category: product.category,
+    notes: '',
+    bpComments: product.bpComments,
+    comments: '',
+    modComments: [],
+    status: product.status,
+    externalId: product.externalId,
+    name: PARSED_NAME,
+    published: 'True',
+    weight: '0',
+  });
+  const upd = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
+
+  // размеры — общие с редактором (DimsContext): правка здесь сразу видна в редакторе и наоборот
+  const { cm, inch, setCm, setInch } = useDims();
+
+  const [sameName, setSameName] = useState(false);
+  const [apOpen, setApOpen] = useState(false);
+  const apBtnRef = useRef(null);
+  const closeAp = useCallback(() => setApOpen(false), []);
+
+  const categorySearch = { auto: 'auto', always: true, never: false }[lab.categorySearch];
+
+  return (
+    <section className="card product-header" aria-label="Product">
+      <div className="ph-toolbar">
+        <a href="#" className="btn">
+          <Icon name="arrowLeft" size={14} strokeWidth={2} />
+          List of bags
+        </a>
+        <button type="button" className="btn" aria-pressed={sameName} onClick={() => setSameName(!sameName)}>
+          {sameName ? 'Hide' : 'Show'} products with same name
+          <span className="count-badge">1</span>
+        </button>
+        <span className="ph-divider" />
+        <Disclosure title="Product Examples">
+          <div className="placeholder">Product Examples: содержимое добавим позже</div>
+        </Disclosure>
+        <button
+          ref={apBtnRef}
+          type="button"
+          className="disclosure-btn"
+          aria-expanded={apOpen}
+          onClick={() => setApOpen(!apOpen)}
+        >
+          Additional Properties
+          <Icon name="chevronDown" size={14} strokeWidth={2.2} className={apOpen ? 'rot' : ''} />
+        </button>
+        {lab.copyPlacement === 'menu' && <CopyMenu />}
+      </div>
+
+      <div className="ap-anchor">
+        <AdditionalProperties open={apOpen} onClose={closeAp} toggleRef={apBtnRef} />
+      </div>
+
+      {sameName && <div className="placeholder">Products with same name: список добавим позже</div>}
+
+      <div className="ph-grid">
+        {/* ряд 1 */}
+        <PickerField className="span-2" label="Retailer" items={RETAILERS} value={f.retailer} onChange={upd('retailer')} search />
+        <TextField className="span-2" label="Brand" value={f.brand} onChange={upd('brand')} />
+        <PickerField
+          className="span-2"
+          label="Category"
+          items={getCategories(lab.bigCategoryList)}
+          value={f.category}
+          onChange={upd('category')}
+          tree
+          search={categorySearch}
+          searchThreshold={12}
+        />
+        <TextField className="span-2" label="Notes" value={f.notes} onChange={upd('notes')} />
+        <PickerField
+          className="span-2"
+          label="Комментарий для БП"
+          placeholder="-- Комментарий для БП --"
+          items={BP_COMMENTS}
+          value={f.bpComments}
+          onChange={upd('bpComments')}
+          multiple
+          search
+          chipMode={lab.multiDisplay}
+          popWidth={420}
+          align="right"
+        />
+
+        {/* левая часть, ряды 2-4 */}
+        <div className="ph-left">
+          <div className="ph-row ph-row--comments">
+            <TextField label="Comments" value={f.comments} onChange={upd('comments')} />
+            <PickerField
+              label="Комментарии"
+              placeholder="-- Комментарии --"
+              items={MOD_COMMENTS}
+              value={f.modComments}
+              onChange={upd('modComments')}
+              multiple
+              search
+              chipMode={lab.multiDisplay}
+              descMode={lab.commentDescriptions}
+              popWidth={440}
+            />
+          </div>
+          <div className="ph-row ph-row--3">
+            <PickerField
+              label="Status"
+              items={STATUSES}
+              value={f.status}
+              onChange={upd('status')}
+              search={false}
+              showColors={lab.statusColors}
+            />
+            <TextField label="External Id" value={f.externalId} onChange={upd('externalId')} />
+            <TextField label="Name" value={f.name} onChange={upd('name')} />
+          </div>
+          <div className="ph-row ph-row--3 ph-meta-row">
+          <div className="ph-meta">
+            <div className="ph-meta-item">
+              <span className="ph-meta-label">Tags</span>
+              {product.tags.map((t) => (
+                <span key={t} className="tag">{t}</span>
+              ))}
+              <button type="button" className="btn btn--ghost btn--xs">
+                <Icon name="pencil" size={12} />
+                Edit
+              </button>
+            </div>
+            <div className="ph-meta-item">
+              <span className="ph-meta-label" id="published-label">Published</span>
+              <div className="ph-inline">
+                <Picker labelId="published-label" items={PUBLISHED} value={f.published} onChange={upd('published')} search={false} />
+              </div>
+            </div>
+            <label className="ph-meta-item">
+              <span className="ph-meta-label">Weight, ct</span>
+              <input className="control ph-inline" value={f.weight} onChange={(e) => upd('weight')(e.target.value)} />
+            </label>
+          </div>
+          {/* под колонкой Name: имя, которое определил парсер */}
+          <div className="ph-parsed-name">
+            <span className="ph-parsed-tag" title="Определено парсером при поступлении продукта">parsed</span>
+            <span className="pk-ellipsis" title={PARSED_NAME}>{PARSED_NAME}</span>
+            {f.name !== PARSED_NAME && (
+              <button type="button" className="ph-restore" onClick={() => upd('name')(PARSED_NAME)}>
+                Restore
+              </button>
+            )}
+          </div>
+          </div>
+        </div>
+
+        {/* правая часть, ряды 2-4 */}
+        <div className="ph-dims">
+          <DimensionsTable cm={cm} inch={inch} setCm={setCm} setInch={setInch} parsed={product.parsed} />
+        </div>
+      </div>
+    </section>
+  );
+}

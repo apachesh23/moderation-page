@@ -1,0 +1,30 @@
+:root {
+  --font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+
+  --text: #18181b;
+  --text-2: #3f3f46;
+  --text-muted: #52525b;
+  --text-faint: #71717a;
+
+  --accent: #0a64c2; /* переопределяется из Lab */
+  --accent-tint: color-mix(in srgb, var(--accent) 10%, white);
+  --accent-border: color-mix(in srgb, var(--accent) 35%, white);
+
+  --danger: #b42318;
+  --warn-bg: #fff4e5;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* плотность: compact (зафиксировано) */
+:root { --control-h: 30px; --gap: 8px; --card-pad: 16px; }
