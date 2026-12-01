@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon.jsx';
 import { Tooltip } from './Tooltip.jsx';
@@ -105,26 +105,36 @@ function savePos(p) {
     /* без хранилища */
   }
 }
-// шапка окна всегда остаётся на экране
-const clampPos = (p) => ({
-  x: Math.min(Math.max(EDGE - W + 120, p.x), window.innerWidth - 120),
-  y: Math.min(Math.max(EDGE, p.y), window.innerHeight - 48),
+// окно целиком в пределах экрана: упирается в края (h — текущая высота окна)
+const clampPos = (p, h = 0) => ({
+  x: Math.max(EDGE, Math.min(p.x, window.innerWidth - W - EDGE)),
+  y: Math.max(EDGE, Math.min(p.y, window.innerHeight - h - EDGE)),
 });
 
 export function WidgetWindow({ onClose }) {
   const product = useProduct();
   const { cm } = useDims();
+  const winRef = useRef(null);
   const [pos, setPos] = useState(() => clampPos(loadPos()));
+  const clamp = (p) => clampPos(p, winRef.current?.offsetHeight ?? 0);
   const [tab, setTab] = useState('compare');
   const [item, setItem] = useState(DAILY[0].id);
   const [dragging, setDragging] = useState(false);
   const stripRef = useRef(null);
 
   useEffect(() => {
-    const onResize = () => setPos((p) => clampPos(p));
+    const onResize = () => setPos((p) => clamp(p));
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    // высота окна меняется (вкладки, картинка загрузилась) — тоже держим в пределах экрана
+    const ro = new ResizeObserver(onResize);
+    if (winRef.current) ro.observe(winRef.current);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      ro.disconnect();
+    };
   }, []);
+  // после первой отрисовки высота известна — поправить позицию
+  useLayoutEffect(() => setPos((p) => clamp(p)), []);
 
   const startDrag = (e) => {
     if (e.button !== 0 || e.target.closest('button')) return;
@@ -133,7 +143,7 @@ export function WidgetWindow({ onClose }) {
     setDragging(true);
     let last = pos;
     const move = (ev) => {
-      last = clampPos({ x: start.p.x + ev.clientX - start.x, y: start.p.y + ev.clientY - start.y });
+      last = clamp({ x: start.p.x + ev.clientX - start.x, y: start.p.y + ev.clientY - start.y });
       setPos(last);
     };
     const up = () => {
@@ -164,7 +174,7 @@ export function WidgetWindow({ onClose }) {
   return createPortal(
     <>
     <div className="wdg-backdrop" aria-hidden="true" />
-    <div className={`wdg ${dragging ? 'is-dragging' : ''}`} style={{ left: pos.x, top: pos.y, width: W }} role="dialog" aria-label="Widget preview">
+    <div ref={winRef} className={`wdg ${dragging ? 'is-dragging' : ''}`} style={{ left: pos.x, top: pos.y, width: W }} role="dialog" aria-label="Widget preview">
       <div className="wdg-head" onMouseDown={startDrag}>
         <Icon name="move" size={14} />
         <span className="wdg-brand">
