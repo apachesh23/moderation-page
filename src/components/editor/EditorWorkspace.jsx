@@ -335,17 +335,6 @@ export function EditorWorkspace() {
           >
             <Icon name="panelRight" size={16} />
           </button>
-          <span className="ed-head-sep" />
-          <button
-            type="button"
-            className={`ed-icon-btn ${full ? 'is-on' : ''}`}
-            aria-pressed={full}
-            aria-label={full ? 'Exit full screen' : 'Full screen editor'}
-            title={full ? 'Exit full screen (Esc / Shift+F)' : 'Full screen (Shift+F)'}
-            onClick={toggleFull}
-          >
-            <Icon name={full ? 'minimize' : 'maximize'} size={16} />
-          </button>
         </div>
       </header>
 
@@ -386,6 +375,8 @@ export function EditorWorkspace() {
           notify={notify}
           dims={dims.cm}
           onDimChange={dims.setDimCm}
+          full={full}
+          onToggleFull={toggleFull}
         />
 
         {/* пустой фильтр — колонку не показываем, холст занимает её место; фильтр в шапке остаётся */}

@@ -44,7 +44,7 @@ function parseSize(size) {
   return m ? { w: Number(m[1]), h: Number(m[2]) } : null;
 }
 
-export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview, bg = '#ffffff', display = 'image', layoutKey, mode, edit = EMPTY_EDIT, onEdit, lock, notify, dims, onDimChange, toast, onModeChange }) {
+export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview, bg = '#ffffff', display = 'image', layoutKey, mode, edit = EMPTY_EDIT, onEdit, lock, notify, dims, onDimChange, toast, onModeChange, full = false, onToggleFull }) {
   const ref = useRef(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [loaded, setLoaded] = useState({}); // src -> натуральный размер
@@ -646,7 +646,16 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
         />
       )}
 
+      {/* подпись проекции — левый нижний угол; сверху по центру — полный экран */}
       <span className="ed-canvas-cap">{caption}</span>
+      {onToggleFull && (
+        <Tooltip text={full ? 'Выйти из полного экрана' : 'Полный экран'} keys={full ? ['Esc'] : ['Shift', 'F']} placement="bottom">
+          <button type="button" className={`ed-full-btn ${full ? 'is-on' : ''}`} aria-pressed={full} aria-label={full ? 'Exit full screen' : 'Full screen editor'} onClick={onToggleFull}>
+            <Icon name={full ? 'minimize' : 'maximize'} size={14} />
+            {full ? 'Exit full screen' : 'Full screen'}
+          </button>
+        </Tooltip>
+      )}
 
       {/* отменить / повторить — левый верхний угол; история своя у каждого режима */}
       {side && Tool && (

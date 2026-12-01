@@ -98,8 +98,8 @@
 .ed-stage-media > svg { display: block; margin: 0 auto; height: 100%; }
 .ed-canvas-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
 .ed-canvas-empty small { font-size: 12px; font-weight: 400; color: var(--text-faint); }
-/* подпись проекции — по центру сверху; слева — отменить / повторить, справа — зум */
-.ed-canvas-cap { z-index: 20; position: absolute; left: 50%; top: 10px; transform: translateX(-50%); white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.9); font-size: 11.5px; font-weight: 500; color: var(--text-2); pointer-events: none; }
+/* подпись проекции — левый нижний угол; сверху: слева — отменить / повторить, по центру — полный экран, справа — зум */
+.ed-canvas-cap { z-index: 20; position: absolute; left: 12px; bottom: 12px; white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.9); font-size: 11.5px; font-weight: 500; color: var(--text-2); pointer-events: none; }
 .ed-zoom--float { position: absolute; z-index: 20; right: 12px; top: 10px; padding: 3px; border-radius: 10px; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06); }
 .ed-zoom-sep { width: 1px; height: 18px; margin: 0 2px; background: var(--border); }
 .ed-drop-hint { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; }
@@ -540,3 +540,9 @@
 .ed-hist-btn:disabled .ed-hist-n { background: var(--bg); color: var(--text-faint); animation: none; }
 @keyframes hist-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ed-hist-n { animation: none; } }
+
+/* полный экран — сверху по центру холста */
+.ed-canvas > .tt:has(> .ed-full-btn) { position: absolute; z-index: 20; left: 50%; top: 10px; transform: translateX(-50%); }
+.ed-full-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06); font: inherit; font-size: 12.5px; font-weight: 500; color: var(--text-2); cursor: pointer; }
+.ed-full-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.ed-full-btn.is-on { color: var(--accent); }
