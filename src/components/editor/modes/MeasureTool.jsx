@@ -631,10 +631,12 @@ export function MeasureTool({ ctx }) {
       )}
 
       <div className="crop-bar ms-bar" role="toolbar" aria-label="Measures">
-        <button type="button" className="crop-btn" onClick={defaultArrows} title="Стрелки H / W по габаритам продукта, Scaling — по большему размеру">
-          <Icon name="ruler" size={15} />
-          Default Arrows
-        </button>
+        <Tooltip text="Default Arrows" hint="Стрелки H и W по габаритам продукта, красная Scaling — по большему размеру">
+          <button type="button" className="crop-btn" onClick={defaultArrows}>
+            <Icon name="ruler" size={15} />
+            Default Arrows
+          </button>
+        </Tooltip>
 
         {hasMarks && (
           <>
@@ -643,12 +645,12 @@ export function MeasureTool({ ctx }) {
               const isM = key === 'M';
               const isC = key === 'C';
               const label = isC ? 'curves' : isM ? 'scaling measure' : `${MEASURE_TYPES[key].label} arrows`;
+              const what = isC ? 'кривые' : isM ? 'красную стрелку Scaling' : `стрелки ${MEASURE_TYPES[key].label}`;
               return (
+                <Tooltip key={key} text={`Remove ${label}`} hint={`Удалить ${what}${n > 1 ? ` (${n} шт.)` : ''}`}>
                 <button
-                  key={key}
                   type="button"
                   className="crop-btn ms-chip"
-                  title={`Remove ${label}`}
                   aria-label={`Remove ${label} (${n})`}
                   onClick={() => {
                     if (isC) onEdit({ curves: [] });
@@ -662,6 +664,7 @@ export function MeasureTool({ ctx }) {
                   {n > 1 && <span className="ms-chip-n">×{n}</span>}
                   <Icon name="x" size={13} strokeWidth={2.2} />
                 </button>
+                </Tooltip>
               );
             })}
             <span className="crop-sep" />
