@@ -7,6 +7,7 @@ import { Picker } from './Picker.jsx';
 import { DimensionsTable } from './DimensionsTable.jsx';
 import { StickyProductBar } from './StickyProductBar.jsx';
 import { TagButton } from './TagPicker.jsx';
+import { Tooltip } from './Tooltip.jsx';
 import { useLab } from '../lab/LabContext.jsx';
 import { useProduct } from '../data/useProduct.js';
 import { useDims } from '../data/DimsContext.jsx';
@@ -185,8 +186,10 @@ export function ProductHeader() {
               </label>
             </div>
             <div className="ph-parsed-name">
-              <span className="ph-parsed-tag" title="Определено парсером при поступлении продукта">parsed</span>
-              <span className="pk-ellipsis" title={PARSED_NAME}>{PARSED_NAME}</span>
+              {/* имя, которое определил парсер; подпись parsed убрана — пояснение в тултипе */}
+              <Tooltip text={PARSED_NAME} hint="Name от парсера — определено при поступлении продукта" placement="bottom">
+                <span className="pk-ellipsis ph-parsed-text">{PARSED_NAME}</span>
+              </Tooltip>
               {f.name !== PARSED_NAME && (
                 <button type="button" className="ph-restore" onClick={() => upd('name')(PARSED_NAME)}>
                   Restore

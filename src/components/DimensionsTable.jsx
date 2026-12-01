@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
+import { Tooltip } from './Tooltip.jsx';
 
 export const DIM_KEYS = [
   ['depth', 'Depth'],
@@ -103,16 +104,14 @@ export function DimensionsTable({ cm, inch, setCm, setInch, parsed = {}, showPar
         ))}
 
         {/* значения, которые определил парсер при поступлении продукта (только для чтения) */}
-        {showParsed && <span className="dims-parsed-label" title="Определено парсером при поступлении продукта">parsed</span>}
-        {showParsed && DIM_KEYS.map(([k, l]) => (
-          <span
-            key={k}
-            className={`dims-total ${parsed[k] ? 'has-value' : ''}`}
-            title={parsed[k] ? `${l} from parser: ${parsed[k]}` : `${l}: parser found nothing`}
-          >
-            {parsed[k] || '—'}
-          </span>
-        ))}
+        {/* подпись parsed убрана — пояснение в тултипе у значения */}
+        {showParsed && <span />}
+        {showParsed &&
+          DIM_KEYS.map(([k, l]) => (
+            <Tooltip key={k} text={parsed[k] ? `${l}: ${parsed[k]}` : `${l}: —`} hint="От парсера — определено при поступлении продукта" placement="bottom">
+              <span className={`dims-total ${parsed[k] ? 'has-value' : ''}`}>{parsed[k] || '—'}</span>
+            </Tooltip>
+          ))}
       </div>
     </div>
   );
