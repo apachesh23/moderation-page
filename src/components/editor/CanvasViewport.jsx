@@ -219,10 +219,12 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
     const r = mode !== 'crop' && e.crop ? e.crop : { x: 0, y: 0, w: f.w, h: f.h };
     const A = fitArea();
     const fitZ = clamp(Math.min(A.w / r.w, A.h / r.h), MIN_Z, MAX_Z);
-    setView((v) => {
-      const z = Math.min(v.z, fitZ);
-      return { z, x: A.cx - (r.x + r.w / 2) * z, y: A.cy - (r.y + r.h / 2) * z };
-    });
+    const v = viewRef.current;
+    const z = Math.min(v.z, fitZ);
+    // зум уменьшился (вышли из полного экрана, открыли панель) — клетка в px картинки растёт так же,
+    // чтобы на экране она осталась прежнего размера (иначе сетка мельчала после полного экрана)
+    if (z !== v.z) setGrid((g) => ({ cell: (g.cell * v.z) / z }));
+    setView({ z, x: A.cx - (r.x + r.w / 2) * z, y: A.cy - (r.y + r.h / 2) * z });
   };
   const recenterRef = useRef(recenter);
   recenterRef.current = recenter;
