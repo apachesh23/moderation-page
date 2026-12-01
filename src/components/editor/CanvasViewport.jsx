@@ -652,12 +652,14 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       {side && Tool && (
         <div className="ed-history" role="group" aria-label="History">
           <Tooltip text="Отменить" hint={hist.undo.length ? `Шагов: ${hist.undo.length} (до ${HIST_MAX} в каждом режиме)` : 'Нечего отменять'} keys={['Ctrl', 'Z']} placement="bottom">
-            <button type="button" className="ed-icon-btn" aria-label="Undo" disabled={!hist.undo.length} onClick={undo}>
+            <button type="button" className="ed-hist-btn" aria-label={`Undo, ${hist.undo.length} steps`} disabled={!hist.undo.length} onClick={undo}>
               <Icon name="undo" size={15} />
+              <span key={hist.undo.length} className="ed-hist-n">{hist.undo.length}</span>
             </button>
           </Tooltip>
           <Tooltip text="Повторить" hint={hist.redo.length ? `Шагов: ${hist.redo.length}` : 'Нечего повторять'} keys={['Ctrl', 'Shift', 'Z']} placement="bottom">
-            <button type="button" className="ed-icon-btn" aria-label="Redo" disabled={!hist.redo.length} onClick={redo}>
+            <button type="button" className="ed-hist-btn ed-hist-btn--redo" aria-label={`Redo, ${hist.redo.length} steps`} disabled={!hist.redo.length} onClick={redo}>
+              <span key={hist.redo.length} className="ed-hist-n">{hist.redo.length}</span>
               <Icon name="redoStep" size={15} />
             </button>
           </Tooltip>

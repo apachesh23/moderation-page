@@ -530,4 +530,13 @@
 
 /* отменить / повторить — левый верхний угол холста (как панель зума справа) */
 .ed-history { position: absolute; z-index: 20; left: 12px; top: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06); }
-.ed-history .ed-icon-btn:disabled { opacity: .35; cursor: default; }
+.ed-history { align-items: center; }
+/* кнопка: стрелка + счётчик шагов (пилюля); при изменении счётчик чуть «подпрыгивает» */
+.ed-hist-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 7px 0 6px; border: 0; border-radius: 7px; background: transparent; color: var(--text-2); cursor: pointer; }
+.ed-hist-btn--redo { padding: 0 6px 0 7px; }
+.ed-hist-btn:hover:not(:disabled) { background: var(--accent-tint); color: var(--accent); }
+.ed-hist-btn:disabled { color: var(--text-faint); cursor: default; }
+.ed-hist-n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; animation: hist-pop .22s ease-out; }
+.ed-hist-btn:disabled .ed-hist-n { background: var(--bg); color: var(--text-faint); animation: none; }
+@keyframes hist-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ed-hist-n { animation: none; } }
