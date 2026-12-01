@@ -206,12 +206,12 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   // Зависит только от размера холста и картинки, а не от того, когда последний раз жали Fit:
   // на одном и том же зуме в обычном окне сетка всегда одна и та же (раньше после Fit в полном экране она мельчала).
   // При зуме и pan клетка масштабируется и двигается вместе с картинкой.
+  // Считается по исходному размеру картинки (nat), а не по повёрнутой рамке: при повороте сетка не масштабируется.
   const grid = useMemo(() => {
-    const f = frame;
-    if (!f || !box.w || !box.h) return { cell: GRID_PX };
+    if (!nat || !box.w || !box.h) return { cell: GRID_PX };
     const A = fitArea();
-    return { cell: GRID_PX / clamp(Math.min(A.w / f.w, A.h / f.h), MIN_Z, MAX_Z) };
-  }, [frame, box, fitArea]);
+    return { cell: GRID_PX / clamp(Math.min(A.w / nat.w, A.h / nat.h), MIN_Z, MAX_Z) };
+  }, [nat, box, fitArea]);
 
   // центрировать сцену: центр продукта (кроп или вся картинка) — в центр холста; зум сохраняется,
   // а если продукт с ним не помещается — уменьшается до вписывания. В Position — как Fit (точка в центре).
