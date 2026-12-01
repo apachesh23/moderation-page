@@ -389,6 +389,32 @@ export function MaskTool({ ctx }) {
     };
   }, []);
 
+  // ---------- от стрелки Size 0 ----------
+  // горизонтальная стрелка Size 0 (Measure) задаёт границы: прямоугольник от неё вверх или вниз до края картинки / кропа.
+  // Работает текущим режимом (Draw — закрасить, Erase — стереть). Если таких стрелок несколько — от каждой.
+  const size0 = (edit.measures ?? []).filter((m) => m.type === 'S' && Math.abs(m.x2 - m.x1) >= Math.abs(m.y2 - m.y1));
+  const fillFromSize0 = (dir) => {
+    const list = (ctx.editRef.current.measures ?? []).filter((m) => m.type === 'S' && Math.abs(m.x2 - m.x1) >= Math.abs(m.y2 - m.y1));
+    if (!list.length) {
+      ctx.notify?.('Нужна горизонтальная стрелка Size 0 (режим Measure)');
+      return;
+    }
+    const c = ctx.editRef.current.crop;
+    const edge = dir === 'up' ? (c ? c.y : 0) : c ? c.y + c.h : frame.h;
+    const polys = list.map((m) => ({
+      mode: tool,
+      poly: true,
+      points: [
+        { x: m.x1, y: m.y1 },
+        { x: m.x2, y: m.y2 },
+        { x: m.x2, y: edge },
+        { x: m.x1, y: edge },
+      ],
+    }));
+    setVerts([]);
+    commit([...(ctx.editRef.current.mask ?? []), ...polys]);
+  };
+
   const clear = useCallback(() => {
     setVerts([]);
     if ((ctx.editRef.current.mask ?? []).length) commit([]);
@@ -496,6 +522,23 @@ export function MaskTool({ ctx }) {
         <span className="crop-sep" />
         {/* размер кисти — одна кнопка с меню; в полигоне и заливке неактивна, но остаётся на месте (панель не прыгает) */}
         <BrushSize value={brush} onChange={setBrush} disabled={shape !== 'brush'} />
+        <span className="crop-sep" />
+        {/* от стрелки Size 0 — вверх / вниз до края */}
+        {[
+          ['up', 'arrowUp', 'вверх'],
+          ['down', 'arrowDown', 'вниз'],
+        ].map(([dir, icon, word]) => (
+          <Tooltip
+            key={dir}
+            text={`${erase ? 'Стереть' : 'Закрасить'} от Size 0 ${word}`}
+            hint={size0.length ? `Прямоугольник по ширине стрелки Size 0 — ${word} до края картинки (кропа)` : 'Поставьте горизонтальную стрелку Size 0 в режиме Measure'}
+          >
+            <button type="button" className="crop-btn crop-btn--icon mask-s0" aria-label={`Fill from Size 0 ${dir}`} disabled={!size0.length} onClick={() => fillFromSize0(dir)}>
+              <Icon name={icon} size={15} />
+              <span className="mask-s0-tag">S0</span>
+            </button>
+          </Tooltip>
+        ))}
         <span className="crop-sep" />
         <Tooltip text={showMeasures ? 'Hide measures' : 'Show measures'} hint="Стрелки и кривые из Measure — только для просмотра" keys={['H']}>
           <button
