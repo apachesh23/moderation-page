@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { Picker } from './Picker.jsx';
 import { Tooltip } from './Tooltip.jsx';
@@ -10,9 +10,10 @@ import { DimensionsTable } from './DimensionsTable.jsx';
 /*
  * Плавающая панель под навбаром: появляется, когда верхний блок товара (ProductHeader) ушёл за экран.
  * Сетка — та же, что у шапки (10 колонок):
- *   слева (1–6), два ряда: Status · Retailer · Category / Tags · Published · ↑ (к шапке);
+ *   слева (1–6), два ряда: Status · Retailer · Category / Tags · Published (Status по ширине — до конца Published);
  *   справа (7–10) — таблица размеров как в шапке (без строки parsed), компактная.
  * Поля и размеры — те же, что в шапке (общее состояние ProductHeader и DimsContext): правка здесь сразу видна в шапке.
+ * К шапке: клик по пустому месту панели за пределами контейнера; если по бокам есть место — там же кнопка ↑.
  *   anchorRef — ref на блок шапки; f / upd — состояние полей шапки; tags — теги товара.
  */
 const NAVBAR_H = 52;
@@ -35,17 +36,37 @@ export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
     return () => io.disconnect();
   }, [anchorRef]);
 
+  // кнопка ↑ — справа за контейнером, если там хватает места
+  const innerRef = useRef(null);
+  const [roomRight, setRoomRight] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const r = innerRef.current?.getBoundingClientRect();
+      setRoomRight(!!r && window.innerWidth - r.right >= 56);
+    };
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [shown]);
+
   const toTop = () => {
     const el = anchorRef.current;
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - NAVBAR_H - 12, behavior: 'smooth' });
   };
 
   return (
-    <div className={`psb ${shown ? 'is-shown' : ''}`} role="region" aria-label="Product summary" aria-hidden={!shown} inert={!shown ? '' : undefined}>
+    <div
+      className={`psb ${shown ? 'is-shown' : ''}`}
+      role="region"
+      aria-label="Product summary"
+      aria-hidden={!shown}
+      inert={!shown ? '' : undefined}
+      onClick={(e) => !innerRef.current?.contains(e.target) && !e.target.closest('.psb-top') && toTop()}
+    >
       <div className="page-width">
-        <div className="psb-inner">
+        <div className="psb-inner" ref={innerRef}>
           <div className="psb-left">
-            <div className="psb-cell" title="Status">
+            <div className="psb-cell psb-cell--status" title="Status">
               <span className="sr-only" id={`${id}-s`}>
                 Status
               </span>
@@ -83,11 +104,6 @@ export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
               <span className="psb-pub">
                 <Picker labelId={`${id}-p`} items={published} value={f.published} onChange={upd('published')} search={false} />
               </span>
-              <Tooltip text="К верхнему блоку" placement="bottom">
-                <button type="button" className="psb-top" aria-label="Scroll to product header" onClick={toTop}>
-                  <Icon name="arrowUp" size={16} />
-                </button>
-              </Tooltip>
             </div>
           </div>
 
@@ -96,6 +112,13 @@ export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
           </div>
         </div>
       </div>
+      {roomRight && (
+        <Tooltip text="К верхнему блоку" hint="Или клик по пустому месту панели" placement="bottom">
+          <button type="button" className="psb-top" aria-label="Scroll to product header" onClick={toTop}>
+            <Icon name="arrowUp" size={16} />
+          </button>
+        </Tooltip>
+      )}
     </div>
   );
 }

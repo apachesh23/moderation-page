@@ -241,19 +241,22 @@
 
 /* ---------- плавающая панель товара под навбаром (StickyProductBar) ---------- */
 /* сетка как у шапки (.ph-grid, 10 колонок); отступ = padding + рамка карточки, чтобы колонки совпадали */
-.psb { position: fixed; top: 52px; left: 0; right: 0; z-index: 45; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 6px 16px rgba(15,23,42,.08); transform: translateY(calc(-100% - 60px)); transition: transform .18s ease; }
+.psb { position: fixed; top: 52px; left: 0; right: 0; z-index: 45; cursor: n-resize; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 6px 16px rgba(15,23,42,.08); transform: translateY(calc(-100% - 60px)); transition: transform .18s ease; }
 .psb.is-shown { transform: none; }
 .psb-inner { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--gap); align-items: center; padding: 8px calc(var(--card-pad) + 1px); }
 /* слева: ряд полей (по 2 колонки) и ряд Tags / Published */
-.psb-left { grid-column: 1 / 7; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-content: center; min-width: 0; }
+.psb-inner { cursor: default; }
+/* первая колонка — по ширине ряда Tags · Published, Status растягивается до конца Published */
+.psb-left { grid-column: 1 / 7; display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-content: center; min-width: 0; }
 .psb-cell { min-width: 0; }
 .psb-cell .picker { width: 100%; }
-.psb-meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: var(--control-h); }
+.psb-meta { grid-column: 1; display: flex; align-items: center; gap: 8px; min-height: var(--control-h); }
 .psb-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
 .psb-tags { display: flex; gap: 4px; margin-right: 12px; }
 .psb-pub .picker { width: 92px; }
 .psb-empty { font-size: 12px; color: var(--text-muted); }
-.psb-top { margin-left: auto; flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-2); cursor: pointer; }
+.psb > .tt { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+.psb-top { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-2); cursor: pointer; }
 .psb-top:hover { background: var(--bg); color: var(--text); }
 /* справа: таблица размеров, как в шапке */
 .psb-dims { grid-column: 7 / 11; min-width: 0; }
