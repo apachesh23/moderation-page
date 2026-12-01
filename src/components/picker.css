@@ -6,7 +6,7 @@
   cursor: pointer; text-align: left; user-select: none;
 }
 /* выбранное в multi — одной строкой (ChipsFit): что не влезло — «+N»; поле не растёт */
-.pk-trigger.has-chips { flex-wrap: nowrap; padding-right: 38px; } /* «+N» не прилипает к стрелке списка */
+.pk-trigger.has-chips { flex-wrap: nowrap; }
 .pk-chips { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
 .pk-chips > .pk-chip { flex: 0 1 auto; min-width: 0; }
 .pk-chips > .tt { flex: none; }
@@ -21,7 +21,8 @@
 .pk-placeholder { color: #a1a1aa; }
 .pk-value { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 .pk-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pk-more { flex: none; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-tint); border-radius: 999px; padding: 1px 7px; }
+/* «+N» (оба режима: Чипы и Первый + N) — с отступом от стрелки списка */
+.pk-more { flex: none; margin-right: 8px; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-tint); border-radius: 999px; padding: 1px 7px; }
 
 .pk-chip {
   display: inline-flex; align-items: center; gap: 2px; max-width: 100%;
