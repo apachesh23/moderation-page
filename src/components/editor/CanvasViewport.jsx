@@ -658,7 +658,7 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
         <Guides guides={guides} onChange={setGuidesAbs} view={view} canvasRect={() => ref.current.getBoundingClientRect()} snaps={guideSnaps} />
       )}
 
-      <span className="ed-canvas-cap">{caption}</span>
+      {caption && <span className="ed-canvas-cap">{caption}</span>}
       {onToggleFull && (
         <Tooltip text={full ? 'Выйти из полного экрана' : 'Полный экран'} keys={full ? ['Esc'] : ['Shift', 'F']} placement="bottom">
           <button type="button" className={`ed-full-btn ${full ? 'is-on' : ''}`} aria-pressed={full} aria-label={full ? 'Exit full screen' : 'Full screen editor'} onClick={onToggleFull}>

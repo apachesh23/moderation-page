@@ -392,7 +392,8 @@ export function EditorWorkspace() {
 
         <CanvasViewport
           side={side}
-          caption={`${sideLabel}${side ? ` · ${side.size}` : ''}`}
+          // подпись «Front · 1981 × 602» на холсте — только когда левая панель скрыта (иначе то же видно в Projections)
+          caption={leftOpen ? null : `${sideLabel}${side ? ` · ${side.size}` : ''}`}
           bg={canvasColor.bg}
           display={display}
           // смена раскладки (full screen, боковые панели) — сцена центрируется заново
