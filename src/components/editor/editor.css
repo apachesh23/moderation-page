@@ -198,9 +198,6 @@
 /* уведомление: по центру холста над панелью режима; без панели — у нижнего края. Вылетает снизу вверх */
 .ed-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 15; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; background: #18181b; color: #fafafa; font-size: 12.5px; font-weight: 500; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.2); pointer-events: none; animation: toast-up .18s ease-out; }
 .ed-toast--over-bar { bottom: 64px; }
-/* подсказка «Ctrl + колесо — зум», когда колесо над холстом листает страницу */
-.ed-wheel-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 16; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; background: rgba(24, 24, 27, .82); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; animation: toast-up .18s ease-out; }
-.ed-wheel-hint kbd { padding: 0 6px; border-radius: 5px; background: rgba(255,255,255,.16); font: 600 11.5px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 @keyframes toast-up { from { opacity: 0; transform: translate(-50%, 16px); } }
 @media (prefers-reduced-motion: reduce) { .ed-toast { animation: none; } }
 .ed-toast svg { color: #4ade80; }

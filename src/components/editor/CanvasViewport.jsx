@@ -247,10 +247,6 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   const { editorFull } = usePageUi();
   const wheelRef = useRef({});
   wheelRef.current = { mode: lab.wheelMode, full: editorFull };
-  const [wheelHint, setWheelHint] = useState(false);
-  const hintTimer = useRef(null);
-  const hintCount = useRef(0);
-  useEffect(() => () => clearTimeout(hintTimer.current), []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -261,18 +257,7 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       const w = wheelRef.current;
       // Alt — зум (как в IST Editor); Ctrl / ⌘ — пинч тачпада, и чтобы браузер не масштабировал страницу
       const zoomKey = e.altKey || e.ctrlKey || e.metaKey;
-      if (w.mode === 'scroll' && !w.full && !zoomKey) {
-        // страница листается; первые пару раз подсказываем, как зумить
-        if (hintCount.current < 3 && !hintTimer.current) {
-          hintCount.current += 1;
-          setWheelHint(true);
-          hintTimer.current = setTimeout(() => {
-            setWheelHint(false);
-            hintTimer.current = null;
-          }, 1600);
-        }
-        return;
-      }
+      if (w.mode === 'scroll' && !w.full && !zoomKey) return; // страница листается (как зумить — в тултипах зума и в ⌨)
       e.preventDefault();
       // пинч тачпада приходит как Ctrl + колесо с маленьким deltaY — для него шаг крупнее
       // Alt + колесо в части браузеров приходит как горизонтальная прокрутка (deltaX)
@@ -725,11 +710,6 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       )}
 
       {/* уведомления — по центру холста, над панелью инструментов режима (вылетают из-за неё) */}
-      {wheelHint && (
-        <div className="ed-wheel-hint" role="status">
-          <kbd>Alt</kbd> + колесо — зум
-        </div>
-      )}
       {toast && (
         <div key={toast.id} className={`ed-toast ${Tool ? 'ed-toast--over-bar' : ''}`} role="status">
           <Icon name="check" size={14} strokeWidth={2.4} />
