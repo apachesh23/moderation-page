@@ -2,18 +2,17 @@ import { useEffect, useId, useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { Picker } from './Picker.jsx';
 import { Tooltip } from './Tooltip.jsx';
-import { RETAILERS, getCategories } from '../data/mock.js';
+import { RETAILERS, STATUSES, getCategories } from '../data/mock.js';
 import { useDims } from '../data/DimsContext.jsx';
-import { DIM_KEYS } from './DimensionsTable.jsx';
+import { useLab } from '../lab/LabContext.jsx';
+import { DimensionsTable } from './DimensionsTable.jsx';
 
 /*
  * Плавающая панель под навбаром: появляется, когда верхний блок товара (ProductHeader) ушёл за экран.
- * Только самое важное. Сетка — та же, что у шапки (10 колонок), поля стоят примерно над своими местами:
- *   1–2 Retailer · 3–4 SKU / Name (где Brand / External Id / Name) · 5–6 Category ·
- *   7–10 (где таблица размеров) Tags, Published, размеры одной строкой.
- * Поля — те же, что в шапке (общее состояние ProductHeader): правка здесь сразу видна в шапке и наоборот.
- * Размеры — только чтение: заданные (≠ 0) в cm, под ними — в in; клик — к таблице размеров.
- * Кнопка ↑ — прокрутить к шапке.
+ * Сетка — та же, что у шапки (10 колонок):
+ *   слева (1–6), два ряда: Status · Retailer · Category / Tags · Published · ↑ (к шапке);
+ *   справа (7–10) — таблица размеров как в шапке (без строки parsed), компактная.
+ * Поля и размеры — те же, что в шапке (общее состояние ProductHeader и DimsContext): правка здесь сразу видна в шапке.
  *   anchorRef — ref на блок шапки; f / upd — состояние полей шапки; tags — теги товара.
  */
 const NAVBAR_H = 52;
@@ -21,8 +20,8 @@ const NAVBAR_H = 52;
 export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
   const [shown, setShown] = useState(false);
   const id = useId();
-  const { cm, inch } = useDims();
-  const dims = DIM_KEYS.filter(([k]) => Number(String(cm?.[k] ?? '').replace(',', '.')) > 0);
+  const { lab } = useLab();
+  const { cm, inch, setCm, setInch } = useDims();
 
   useEffect(() => {
     const el = anchorRef.current;
@@ -45,73 +44,55 @@ export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
     <div className={`psb ${shown ? 'is-shown' : ''}`} role="region" aria-label="Product summary" aria-hidden={!shown} inert={!shown ? '' : undefined}>
       <div className="page-width">
         <div className="psb-inner">
-          <div className="psb-cell psb-cell--retailer" title="Retailer">
-            <span className="sr-only" id={`${id}-r`}>
-              Retailer
-            </span>
-            <Picker labelId={`${id}-r`} items={RETAILERS} value={f.retailer} onChange={upd('retailer')} search />
-          </div>
-
-          <div className="psb-cell psb-id">
-            <span className="psb-name" title={f.name}>
-              {f.name}
-            </span>
-            <span className="psb-sku" title="External Id">
-              {f.externalId}
-            </span>
-          </div>
-
-          <div className="psb-cell psb-cell--category" title="Category">
-            <span className="sr-only" id={`${id}-c`}>
-              Category
-            </span>
-            <Picker labelId={`${id}-c`} items={getCategories(true)} value={f.category} onChange={upd('category')} tree search="auto" searchThreshold={12} />
-          </div>
-
-          <div className="psb-cell psb-right">
-            <span className="psb-tags" title="Tags">
-              {tags.length ? (
-                tags.map((t) => (
-                  <span key={t} className="tag">
-                    {t}
-                  </span>
-                ))
-              ) : (
-                <span className="psb-empty">No tags</span>
-              )}
-            </span>
-            <span className="psb-pub">
-              <span className="psb-label" id={`${id}-p`}>
-                Published
+          <div className="psb-left">
+            <div className="psb-cell" title="Status">
+              <span className="sr-only" id={`${id}-s`}>
+                Status
               </span>
-              <Picker labelId={`${id}-p`} items={published} value={f.published} onChange={upd('published')} search={false} />
-            </span>
+              <Picker labelId={`${id}-s`} items={STATUSES} value={f.status} onChange={upd('status')} search={false} showColors={lab.statusColors} />
+            </div>
+            <div className="psb-cell" title="Retailer">
+              <span className="sr-only" id={`${id}-r`}>
+                Retailer
+              </span>
+              <Picker labelId={`${id}-r`} items={RETAILERS} value={f.retailer} onChange={upd('retailer')} search />
+            </div>
+            <div className="psb-cell" title="Category">
+              <span className="sr-only" id={`${id}-c`}>
+                Category
+              </span>
+              <Picker labelId={`${id}-c`} items={getCategories(true)} value={f.category} onChange={upd('category')} tree search="auto" searchThreshold={12} />
+            </div>
 
-            <Tooltip text="Размеры" hint="Клик — к таблице размеров" placement="bottom">
-              <button type="button" className="psb-dims" onClick={toTop} aria-label="Dimensions">
-                {dims.length ? (
-                  dims.map(([k, label]) => (
-                    <span key={k} className="psb-dim">
-                      <b>{label === 'FixedSize' ? 'F' : label[0]}</b>
-                      <span>{cm[k]}</span>
-                      <small>{inch?.[k]}</small>
+            <div className="psb-meta">
+              <span className="psb-label">Tags</span>
+              <span className="psb-tags">
+                {tags.length ? (
+                  tags.map((t) => (
+                    <span key={t} className="tag">
+                      {t}
                     </span>
                   ))
                 ) : (
-                  <span className="psb-empty">No dimensions</span>
+                  <span className="psb-empty">—</span>
                 )}
-                <span className="psb-units">
-                  <span>cm</span>
-                  <small>in</small>
-                </span>
-              </button>
-            </Tooltip>
+              </span>
+              <span className="psb-label" id={`${id}-p`}>
+                Published
+              </span>
+              <span className="psb-pub">
+                <Picker labelId={`${id}-p`} items={published} value={f.published} onChange={upd('published')} search={false} />
+              </span>
+              <Tooltip text="К верхнему блоку" placement="bottom">
+                <button type="button" className="psb-top" aria-label="Scroll to product header" onClick={toTop}>
+                  <Icon name="arrowUp" size={16} />
+                </button>
+              </Tooltip>
+            </div>
+          </div>
 
-            <Tooltip text="К верхнему блоку" placement="bottom">
-              <button type="button" className="psb-top" aria-label="Scroll to product header" onClick={toTop}>
-                <Icon name="arrowUp" size={16} />
-              </button>
-            </Tooltip>
+          <div className="psb-dims">
+            <DimensionsTable cm={cm} inch={inch} setCm={setCm} setInch={setInch} showParsed={false} compact />
           </div>
         </div>
       </div>

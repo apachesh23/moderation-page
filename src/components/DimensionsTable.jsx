@@ -53,7 +53,7 @@ function DimInput({ value, onChange, onCommit, onDirty, label }) {
  * Таблица размеров. Ввод в cm → при уходе с ячейки (или Enter) пересчитывается in той же колонки, и наоборот.
  * Кнопки ⇓ ⇑ пересчитывают всю строку целиком.
  */
-export function DimensionsTable({ cm, inch, setCm, setInch, parsed = {} }) {
+export function DimensionsTable({ cm, inch, setCm, setInch, parsed = {}, showParsed = true, compact = false }) {
   // строка, в которой сейчас есть неподтверждённое изменение: её кнопка конвертации подсвечивается
   const [dirty, setDirty] = useState(null); // 'cm' | 'in' | null
   const markDirty = (row) => (on) => setDirty((d) => (on ? row : d === row ? null : d));
@@ -61,7 +61,7 @@ export function DimensionsTable({ cm, inch, setCm, setInch, parsed = {} }) {
   const inToCm = () => setCm(Object.fromEntries(DIM_KEYS.map(([k]) => [k, conv(inch[k], CM_PER_IN)])));
 
   return (
-    <div className="dims">
+    <div className={`dims ${compact ? 'dims--compact' : ''}`}>
       <div className="dims-grid">
         <span />
         {DIM_KEYS.map(([k, l]) => (
@@ -103,8 +103,8 @@ export function DimensionsTable({ cm, inch, setCm, setInch, parsed = {} }) {
         ))}
 
         {/* значения, которые определил парсер при поступлении продукта (только для чтения) */}
-        <span className="dims-parsed-label" title="Определено парсером при поступлении продукта">parsed</span>
-        {DIM_KEYS.map(([k, l]) => (
+        {showParsed && <span className="dims-parsed-label" title="Определено парсером при поступлении продукта">parsed</span>}
+        {showParsed && DIM_KEYS.map(([k, l]) => (
           <span
             key={k}
             className={`dims-total ${parsed[k] ? 'has-value' : ''}`}
