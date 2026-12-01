@@ -367,10 +367,10 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   // общий контекст для инструментов режимов
   // правка проекции; при смене угла рамка кропа сдвигается вслед за центром и остаётся внутри новой области
   // при смене угла рамка кропа и стрелки сдвигаются вслед за центром области
-  // поворот / отражение: разметка пересчитывается вместе с продуктом (markupTransform.js, настройки — Lab)
+  // поворот / отражение: маска, Room, Position и кроп пересчитываются вместе с продуктом (markupTransform.js)
   const applyEdit = (patch) => {
     if ('rot' in patch || 'fx' in patch || 'fy' in patch) {
-      patch = transformMarkup(nat, editRef.current, patch, { rotate: lab.markupRotate, flip: lab.markupFlip });
+      patch = transformMarkup(nat, editRef.current, patch);
     }
     onEdit(patch);
   };

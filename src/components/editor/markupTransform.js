@@ -10,10 +10,6 @@ import { clampRect, rotatedFrame } from './cropMath.js';
  * Стрелки и кривые Measure сюда не входят — как раньше: при повороте только сдвигаются с кадром, при отражении не меняются.
  *   (Красная задаёт масштаб и может стоять как угодно, чёрные всё равно выравнивают руками — честный поворот им не помогает.)
  * Рамка кропа при повороте только сдвигается (повёрнутый прямоугольник — не прямоугольник), при отражении — отражается.
- *
- * Настройки (Lab):
- *   rotate: 'rotate' — при повороте разметка поворачивается вместе с продуктом; 'shift' — как раньше, только сдвиг с кадром;
- *   flip:   'mirror' — при отражении разметка отражается вместе с продуктом; 'off' — как раньше, не меняется.
  */
 
 const R = (deg) => {
@@ -98,9 +94,8 @@ function applyTransform(cur, patch, T, { crop, shift }) {
 
 /*
  * patch с rot / fx / fy → patch, дополненный пересчитанной разметкой.
- * opts: { rotate: 'rotate'|'shift', flip: 'mirror'|'off' }.
  */
-export function transformMarkup(nat, cur, patch, opts) {
+export function transformMarkup(nat, cur, patch) {
   if (!nat) return patch;
   const rot = 'rot' in patch ? patch.rot : cur.rot;
   const fx = 'fx' in patch ? patch.fx : cur.fx;
@@ -116,7 +111,7 @@ export function transformMarkup(nat, cur, patch, opts) {
     const from = { rot: cur.rot, fx: cur.fx, fy: cur.fy };
     const to = { rot, fx: cur.fx, fy: cur.fy };
     const sh = shiftTransform(nat, from, to);
-    const T = opts.rotate === 'shift' ? sh : frameTransform(nat, from, to);
+    const T = frameTransform(nat, from, to);
     // кроп при повороте — только сдвиг (повёрнутый прямоугольник не прямоугольник); стрелки и кривые — тоже сдвиг
     const s = applyTransform(state, patch, T, { crop: false, shift: sh });
     Object.assign(out, s._out);
@@ -128,7 +123,7 @@ export function transformMarkup(nat, cur, patch, opts) {
     state = { ...s, crop: out.crop ?? s.crop, rot };
   }
   // 2) отражение (уже с новым углом)
-  if (flipChanged && opts.flip === 'mirror') {
+  if (flipChanged) {
     const T = frameTransform(nat, { rot, fx: cur.fx, fy: cur.fy }, { rot, fx, fy });
     const s = applyTransform(state, patch, T, { crop: true, shift: null });
     Object.assign(out, s._out);
