@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
+import { Tooltip } from './Tooltip.jsx';
 import './picker.css';
 
 /**
@@ -173,23 +174,8 @@ export function Picker({
       </span>
     );
   } else {
-    triggerContent = selected.map((id) => (
-      <span key={id} className="pk-chip" title={id}>
-        <span className="pk-ellipsis">{byId.get(id)?.label ?? id}</span>
-        <button
-          type="button"
-          className="pk-chip-x"
-          aria-label={`Remove ${id}`}
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onChange(value.filter((v) => v !== id));
-          }}
-        >
-          <Icon name="x" size={11} strokeWidth={2.2} />
-        </button>
-      </span>
-    ));
+    // чипы в одну строку: сколько влезает по ширине, остальное — «+N» (поле не растёт и не ломает раскладку)
+    triggerContent = <ChipsFit ids={selected} byId={byId} onRemove={(id) => onChange(value.filter((v) => v !== id))} />;
   }
 
   return (
@@ -302,5 +288,92 @@ export function Picker({
         </div>
       )}
     </div>
+  );
+}
+
+/*
+ * Выбранное в multi (chipMode = 'chips') — одной строкой: видно столько чипов, сколько помещается по ширине поля,
+ * остальные — счётчиком «+N» (наведение — тултип со списком скрытых). Первый чип при нехватке места обрезается «…».
+ * Ширины меряются по невидимой копии всех чипов; пересчёт при изменении ширины поля (ResizeObserver).
+ */
+const MORE_W = 34; // место под «+N»
+const CHIP_GAP = 4;
+
+function ChipsFit({ ids, byId, onRemove }) {
+  const boxRef = useRef(null);
+  const measureRef = useRef(null);
+  const [fit, setFit] = useState(ids.length);
+  const key = ids.join('|');
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const m = measureRef.current;
+    if (!box || !m) return;
+    const calc = () => {
+      const W = box.clientWidth;
+      const widths = [...m.children].map((c) => c.offsetWidth);
+      let used = 0;
+      let n = 0;
+      for (let i = 0; i < widths.length; i++) {
+        const add = (n ? CHIP_GAP : 0) + widths[i];
+        const rest = widths.length - (i + 1);
+        if (used + add + (rest ? CHIP_GAP + MORE_W : 0) > W) break;
+        used += add;
+        n++;
+      }
+      setFit(Math.max(1, n));
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [key]);
+
+  const label = (id) => byId.get(id)?.label ?? id;
+  const chip = (id, live) => (
+    <span key={id} className="pk-chip" title={live ? label(id) : undefined}>
+      <span className="pk-ellipsis">{label(id)}</span>
+      {live ? (
+        <button
+          type="button"
+          className="pk-chip-x"
+          aria-label={`Remove ${label(id)}`}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove(id);
+          }}
+        >
+          <Icon name="x" size={11} strokeWidth={2.2} />
+        </button>
+      ) : (
+        <span className="pk-chip-x" />
+      )}
+    </span>
+  );
+  const hidden = ids.slice(fit);
+
+  return (
+    <span className="pk-chips" ref={boxRef}>
+      <span className="pk-chips-measure" ref={measureRef} aria-hidden="true">
+        {ids.map((id) => chip(id, false))}
+      </span>
+      {ids.slice(0, fit).map((id) => chip(id, true))}
+      {hidden.length > 0 && (
+        <Tooltip
+          text={`Ещё ${hidden.length}`}
+          hint={
+            <span className="pk-more-list">
+              {hidden.map((id) => (
+                <span key={id}>{label(id)}</span>
+              ))}
+            </span>
+          }
+          placement="bottom"
+        >
+          <span className="pk-more">+{hidden.length}</span>
+        </Tooltip>
+      )}
+    </span>
   );
 }

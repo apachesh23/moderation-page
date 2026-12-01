@@ -5,8 +5,14 @@
   height: auto; min-height: var(--control-h); padding: 2px 30px 2px 10px;
   cursor: pointer; text-align: left; user-select: none;
 }
-/* .control задаёт фиксированную высоту и подключается позже — без этого чипы вылезали за поле поверх соседних */
-.control.pk-trigger { height: auto; }
+/* выбранное в multi — одной строкой (ChipsFit): что не влезло — «+N»; поле не растёт */
+.pk-trigger.has-chips { flex-wrap: nowrap; }
+.pk-chips { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+.pk-chips > .pk-chip { flex: 0 1 auto; min-width: 0; }
+.pk-chips > .tt { flex: none; }
+.pk-chips-measure { position: absolute; left: 0; top: 0; display: flex; gap: 4px; visibility: hidden; pointer-events: none; white-space: nowrap; }
+.pk-chips-measure .pk-chip { flex: none; max-width: none; }
+.pk-more-list { display: grid; gap: 2px; }
 .pk-trigger.has-chips { padding-left: 4px; }
 .picker.is-open .pk-trigger { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
 .pk-chevron { position: absolute; right: 9px; top: calc(var(--control-h) / 2); transform: translateY(-50%); color: var(--text-faint); pointer-events: none; transition: transform .15s; }
