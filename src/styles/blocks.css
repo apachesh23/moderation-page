@@ -241,8 +241,12 @@
 
 /* ---------- плавающая панель товара под навбаром (StickyProductBar) ---------- */
 /* сетка как у шапки (.ph-grid, 10 колонок); отступ = padding + рамка карточки, чтобы колонки совпадали */
-.psb { position: fixed; top: 52px; left: 0; right: 0; z-index: 45; cursor: n-resize; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 6px 16px rgba(15,23,42,.08); transform: translateY(calc(-100% - 60px)); transition: transform .18s ease; }
+.psb { position: fixed; top: 52px; left: 0; right: 0; z-index: 45; cursor: pointer; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 6px 16px rgba(15,23,42,.08); transform: translateY(calc(-100% - 60px)); transition: transform .18s ease; }
 .psb.is-shown { transform: none; }
+/* наведение на пустое место за контейнером: лёгкая подсветка панели и кнопки ↑ — клик прокрутит к шапке */
+.psb { transition: transform .18s ease, background-color .12s; }
+.psb.is-hot { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.psb.is-hot .psb-top { border-color: var(--accent); color: var(--accent); }
 .psb-inner { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--gap); align-items: center; padding: 8px calc(var(--card-pad) + 1px); }
 /* слева: ряд полей (по 2 колонки) и ряд Tags / Published */
 .psb-inner { cursor: default; }

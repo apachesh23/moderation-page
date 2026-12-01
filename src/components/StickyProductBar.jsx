@@ -39,6 +39,7 @@ export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
   // кнопка ↑ — справа за контейнером, если там хватает места
   const innerRef = useRef(null);
   const [roomRight, setRoomRight] = useState(false);
+  const [hot, setHot] = useState(false); // мышь над пустым местом за контейнером
   useEffect(() => {
     const check = () => {
       const r = innerRef.current?.getBoundingClientRect();
@@ -56,12 +57,14 @@ export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
 
   return (
     <div
-      className={`psb ${shown ? 'is-shown' : ''}`}
+      className={`psb ${shown ? 'is-shown' : ''} ${hot ? 'is-hot' : ''}`}
       role="region"
       aria-label="Product summary"
       aria-hidden={!shown}
       inert={!shown ? '' : undefined}
       onClick={(e) => !innerRef.current?.contains(e.target) && !e.target.closest('.psb-top') && toTop()}
+      onMouseMove={(e) => setHot(!innerRef.current?.contains(e.target))}
+      onMouseLeave={() => setHot(false)}
     >
       <div className="page-width">
         <div className="psb-inner" ref={innerRef}>
