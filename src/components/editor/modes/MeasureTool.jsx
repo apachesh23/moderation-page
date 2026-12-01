@@ -274,6 +274,28 @@ export function MeasureTool({ ctx }) {
     ctx.notify?.(`Default arrows: ${list.length} · scaling по ${scaleH ? 'Height' : 'Width'}`);
   };
 
+  // поменять красную Scaling: по ширине ↔ по высоте. Старая удаляется, новая — по центру продукта вдоль другой стороны
+  // (рамка кропа или габарит предмета, как у Default Arrows)
+  const scaling = measures.find((m) => m.scaling);
+  const scalingIsW = scaling ? Math.abs(scaling.x2 - scaling.x1) >= Math.abs(scaling.y2 - scaling.y1) : false;
+  const swapScaling = () => {
+    const cur = (ctx.editRef.current.measures ?? []).find((m) => m.scaling);
+    if (!cur) return;
+    const toH = Math.abs(cur.x2 - cur.x1) >= Math.abs(cur.y2 - cur.y1);
+    const r = ctx.editRef.current.crop ?? bounds ?? { x: 0, y: 0, w: W, h: H };
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
+    const next = toH
+      ? { id: newMeasureId(), type: 'H', scaling: true, x1: cx, y1: r.y, x2: cx, y2: r.y + r.h }
+      : { id: newMeasureId(), type: 'W', scaling: true, x1: r.x, y1: cy, x2: r.x + r.w, y2: cy };
+    setMeasures([...(ctx.editRef.current.measures ?? []).filter((m) => !m.scaling), next]);
+    setMenu(null);
+    setHover(null);
+    const dim = toH ? 'height' : 'width';
+    const has = Number(String(dims?.[dim] ?? '').replace(',', '.')) > 0;
+    ctx.notify?.(`Scaling: по ${toH ? 'Height' : 'Width'}${has ? '' : ` · в размерах товара нет ${toH ? 'Height' : 'Width'}`}`);
+  };
+
   const duplicate = (id, asScaling = false) => {
     const m0 = ctx.editRef.current.measures.find((m) => m.id === id);
     // копия — параллельно оригиналу, сбоку: у вертикальной — слева, у горизонтальной — снизу,
@@ -635,6 +657,15 @@ export function MeasureTool({ ctx }) {
           <button type="button" className="crop-btn" onClick={defaultArrows}>
             <Icon name="ruler" size={15} />
             Default Arrows
+          </button>
+        </Tooltip>
+        <Tooltip
+          text="Поменять Scaling"
+          hint={scaling ? `Красная стрелка: ${scalingIsW ? 'Width → Height' : 'Height → Width'} (по центру продукта)` : 'Нет красной стрелки Scaling'}
+        >
+          <button type="button" className="crop-btn ms-swap" onClick={swapScaling} disabled={!scaling}>
+            <Icon name="swap" size={15} />
+            <span className="ms-swap-t">{scaling ? (scalingIsW ? 'W → H' : 'H → W') : 'Scaling'}</span>
           </button>
         </Tooltip>
 

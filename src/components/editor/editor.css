@@ -573,3 +573,7 @@
 .gd-corner { display: block; width: 14px; height: 14px; padding: 0; border: 0; background: rgba(100, 116, 139, .3); cursor: pointer; }
 .gd-corner:hover:not(:disabled) { background: #dc2626; }
 .gd-corner:disabled { cursor: default; }
+/* Measure: поменять красную Scaling (W ↔ H) */
+.ms-swap svg { color: #e5484d; }
+.ms-swap:disabled svg { color: inherit; }
+.ms-swap-t { font-variant-numeric: tabular-nums; }

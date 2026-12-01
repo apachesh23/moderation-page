@@ -106,6 +106,7 @@ const PATHS = {
   shapeRhombus: <path d="M12 4l8 8-8 8-8-8z" />,
   bug: <path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM12 9v9M8 12H4M20 12h-4M8 16l-3 2M16 16l3 2M8 9L5 6M16 9l3-3M10 5.5L9 3M14 5.5L15 3" />,
   guides: <path d="M3 8h18M9 3v18M3 4.5h1M3 3v3M19.5 3h1.5M21 3v3" />,
+  swap: <path d="M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3" />,
   polygon: <path d="M5 8l7-4 7 6-2 9H7z" />,
   bucket: <path d="M11 3.5l8 8-7 7a1.4 1.4 0 0 1-2 0l-6-6a1.4 1.4 0 0 1 0-2zM4.5 11.5h14M20 15.5s1.8 2.2 1.8 3.4a1.8 1.8 0 0 1-3.6 0c0-1.2 1.8-3.4 1.8-3.4z" />,
   image: (
