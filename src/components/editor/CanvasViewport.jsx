@@ -10,6 +10,7 @@ import { PositionBackdrop, loadPositionBg, positionScene } from './modes/Positio
 import { HotkeysHelp } from './HotkeysHelp.jsx';
 import { hotkeyAllowed } from './hotkeys.js';
 import { useLab } from '../../lab/LabContext.jsx';
+import { Tooltip } from '../Tooltip.jsx';
 import { usePageUi } from '../../data/PageUiContext.jsx';
 
 /*
@@ -30,6 +31,7 @@ import { usePageUi } from '../../data/PageUiContext.jsx';
  */
 
 const PAD = 40; // отступ при вписывании
+const HIST_MAX = 10; // шагов истории в каждом режиме
 const PAD_TOP = 52; // сверху — подпись проекции и панель зума
 const PAD_BOTTOM_BAR = 68; // снизу — панель инструментов режима (если есть)
 const GRID_PX = 20; // размер клетки на экране при вписанном виде
@@ -368,12 +370,93 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   // правка проекции; при смене угла рамка кропа сдвигается вслед за центром и остаётся внутри новой области
   // при смене угла рамка кропа и стрелки сдвигаются вслед за центром области
   // поворот / отражение: маска, Room, Position и кроп пересчитываются вместе с продуктом (markupTransform.js)
-  const applyEdit = (patch) => {
+  const applyEdit = (patch, opts) => {
     if ('rot' in patch || 'fx' in patch || 'fy' in patch) {
       patch = transformMarkup(nat, editRef.current, patch);
     }
+    record(patch, opts);
     onEdit(patch);
   };
+
+  /*
+   * История правок (Ctrl+Z / Ctrl+Shift+Z и кнопки в левом верхнем углу холста).
+   * Своя для каждой проекции (картинки) и каждого режима, до HIST_MAX шагов.
+   * Шаг = { before, after } только по тем полям, которые правка поменяла.
+   * Склейка в один шаг:
+   *   всё, что меняется за одно перетаскивание (ctx.startDrag), — один шаг;
+   *   частые правки угла / позиции подряд (стрелки клавиатуры, ввод угла) — один шаг;
+   *   opts.merge — дописать в последний шаг (двойной клик кистью: точка + заливка).
+   */
+  const histRef = useRef(new Map());
+  const gestureRef = useRef(null); // null — нет перетаскивания; 'pending' — началось; объект — его шаг
+  const lastRef = useRef({ t: 0, entry: null });
+  const [, setHistTick] = useState(0);
+  const histKey = `${src ?? ''}|${mode ?? ''}`;
+  const stackOf = (k) => {
+    let h = histRef.current.get(k);
+    if (!h) histRef.current.set(k, (h = { undo: [], redo: [] }));
+    return h;
+  };
+  const record = (patch, opts) => {
+    if (!src || !mode) return;
+    const keys = Object.keys(patch);
+    if (!keys.length) return;
+    const cur = editRef.current;
+    const h = stackOf(histKey);
+    const top = h.undo[h.undo.length - 1];
+    const now = Date.now();
+    let entry = null;
+    if (opts?.merge) entry = top ?? null;
+    else if (gestureRef.current && gestureRef.current !== 'pending') entry = gestureRef.current;
+    else if (!gestureRef.current && lastRef.current.entry === top && now - lastRef.current.t < 500 && keys.some((k) => k === 'pos' || k === 'rot')) entry = top;
+    if (entry !== top) entry = null; // склеиваем только с последним шагом
+    if (!entry) {
+      entry = { before: {}, after: {} };
+      h.undo.push(entry);
+      if (h.undo.length > HIST_MAX) h.undo.shift();
+    }
+    h.redo = [];
+    for (const k of keys) {
+      if (!(k in entry.before)) entry.before[k] = cur[k];
+      entry.after[k] = patch[k];
+    }
+    if (gestureRef.current === 'pending') gestureRef.current = entry;
+    lastRef.current = gestureRef.current ? { t: 0, entry: null } : { t: now, entry };
+    setHistTick((t) => t + 1);
+  };
+  const hist = stackOf(histKey);
+  const undo = () => {
+    const e = hist.undo.pop();
+    if (!e) return notify?.('Нечего отменять');
+    hist.redo.push(e);
+    lastRef.current = { t: 0, entry: null };
+    onEdit(e.before);
+    setHistTick((t) => t + 1);
+  };
+  const redo = () => {
+    const e = hist.redo.pop();
+    if (!e) return notify?.('Нечего повторять');
+    hist.undo.push(e);
+    lastRef.current = { t: 0, entry: null };
+    onEdit(e.after);
+    setHistTick((t) => t + 1);
+  };
+  const undoRef = useRef(null);
+  undoRef.current = { undo, redo };
+  // Ctrl+Z — отменить, Ctrl+Shift+Z / Ctrl+Y — повторить (в полях ввода — обычная отмена текста)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.defaultPrevented) return;
+      if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('.modal')) return;
+      const z = e.code === 'KeyZ';
+      if (!z && e.code !== 'KeyY') return;
+      e.preventDefault();
+      if (z && !e.shiftKey) undoRef.current.undo();
+      else undoRef.current.redo();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const toolCtx = {
     view,
@@ -402,10 +485,12 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       return { x: (e.clientX - r.left - v.x) / v.z, y: (e.clientY - r.top - v.y) / v.z };
     },
     startDrag: (onMove, onUp) => {
+      gestureRef.current = 'pending'; // всё, что поменяется до отпускания, — один шаг истории
       const up = (ev) => {
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', up);
         onUp?.(ev);
+        gestureRef.current = null;
       };
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', up);
@@ -562,6 +647,22 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       )}
 
       <span className="ed-canvas-cap">{caption}</span>
+
+      {/* отменить / повторить — левый верхний угол; история своя у каждого режима */}
+      {side && Tool && (
+        <div className="ed-history" role="group" aria-label="History">
+          <Tooltip text="Отменить" hint={hist.undo.length ? `Шагов: ${hist.undo.length} (до ${HIST_MAX} в каждом режиме)` : 'Нечего отменять'} keys={['Ctrl', 'Z']} placement="bottom">
+            <button type="button" className="ed-icon-btn" aria-label="Undo" disabled={!hist.undo.length} onClick={undo}>
+              <Icon name="undo" size={15} />
+            </button>
+          </Tooltip>
+          <Tooltip text="Повторить" hint={hist.redo.length ? `Шагов: ${hist.redo.length}` : 'Нечего повторять'} keys={['Ctrl', 'Shift', 'Z']} placement="bottom">
+            <button type="button" className="ed-icon-btn" aria-label="Redo" disabled={!hist.redo.length} onClick={redo}>
+              <Icon name="redoStep" size={15} />
+            </button>
+          </Tooltip>
+        </div>
+      )}
 
       {/* горячие клавиши — свободный правый нижний угол холста */}
       <HotkeysHelp open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} onClose={closeHelp} />

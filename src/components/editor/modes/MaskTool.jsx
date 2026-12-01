@@ -10,7 +10,7 @@ import { WALL, dilate, fillClip, floodRegion, toSpans } from './maskFill.js';
  * Режим Mask: кисть, полигон и заливка поверх продукта.
  *   Режим: Draw / Erase. ПКМ — переключить Draw ↔ Erase.
  *   Инструмент: Brush / Polygon / Fill — клавиши B / P / G.
- *   Ctrl+Z — отменить последнее действие в маске.
+ *   Ctrl+Z / Ctrl+Shift+Z — общая история режима (CanvasViewport); при незамкнутом полигоне Ctrl+Z убирает вершину.
  *   Brush:
  *     ЛКМ — мазок.
  *     Двойной клик — заливка, как у Fill (точка от первого клика убирается).
@@ -166,30 +166,14 @@ export function MaskTool({ ctx }) {
     paint(g, strokes);
   }, [strokes, W, H]);
 
-  // история для Ctrl+Z: прошлые состояния маски (только действия этого режима)
-  const history = useRef([]);
-  const commit = useCallback(
-    (next) => {
-      history.current.push(ctx.editRef.current.mask ?? []);
-      if (history.current.length > 50) history.current.shift();
-      onEdit({ mask: next });
-    },
-    [onEdit, ctx.editRef],
-  );
-  const undo = () => {
-    const prev = history.current.pop();
-    if (prev) onEdit({ mask: prev });
-    else ctx.notify?.('Нечего отменять');
-  };
+  // правка маски; история (Ctrl+Z) — общая, в CanvasViewport. opts.merge — дописать в последний шаг
+  const commit = useCallback((next, opts) => onEdit({ mask: next }, opts), [onEdit]);
 
-  // новая картинка или проекция — незамкнутый полигон и история сбрасываются
-  useEffect(() => {
-    setVerts([]);
-    history.current = [];
-  }, [ctx.src]);
+  // новая картинка или проекция — незамкнутый полигон сбрасывается
+  useEffect(() => setVerts([]), [ctx.src]);
 
   // ---------- заливка ----------
-  const fillAt = (p, mode, base = ctx.editRef.current.mask ?? []) => {
+  const fillAt = (p, mode, base = ctx.editRef.current.mask ?? [], merge = false) => {
     // текущая маска в пикселях: стены для Draw / что стирать для Erase
     {
       const off = document.createElement('canvas');
@@ -206,7 +190,7 @@ export function MaskTool({ ctx }) {
         return;
       }
       const spans = toSpans(dilate(res.region, W, H, clip), W, clip);
-      commit([...base, { mode, fill: true, m: [1, 0, 0, 1, 0, 0], spans }]);
+      commit([...base, { mode, fill: true, m: [1, 0, 0, 1, 0, 0], spans }], { merge });
     }
   };
 
@@ -254,8 +238,8 @@ export function MaskTool({ ctx }) {
       const cur = ctx.editRef.current.mask ?? [];
       const last = cur[cur.length - 1];
       const dot = last && !last.poly && !last.fill && last.points.length === 1;
-      if (dot) history.current.pop();
-      fillAt(ctx.toImg(e), tool, dot ? cur.slice(0, -1) : cur);
+      // точка и заливка — один шаг истории
+      fillAt(ctx.toImg(e), tool, dot ? cur.slice(0, -1) : cur, dot);
       return;
     }
 
@@ -318,11 +302,10 @@ export function MaskTool({ ctx }) {
       setShape(shapeKey);
       return;
     }
-    // Ctrl+Z — отменить (незамкнутый полигон — сначала его вершину)
-    if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+    // Ctrl+Z при незамкнутом полигоне — убрать его последнюю вершину (иначе — общая история, CanvasViewport)
+    if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && vertsRef.current.length) {
       e.preventDefault();
-      if (vertsRef.current.length) setVerts((v) => v.slice(0, -1));
-      else undo();
+      setVerts((v) => v.slice(0, -1));
       return;
     }
     if (!vertsRef.current.length) return;
