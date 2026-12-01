@@ -17,7 +17,9 @@ import { useDims } from '../data/DimsContext.jsx';
  */
 
 const POS_KEY = 'moderation-widget-pos';
-const W = 580;
+// размеры как в оригинале: содержимое виджета 500 × 605 (#live-preview-dialog), кнопка Save — отдельной полосой под ним
+const W = 500;
+const BODY_H = 605;
 const EDGE = 8;
 
 // предметы для сравнения: размеры в cm (ширина × высота) и простая иллюстрация
@@ -177,7 +179,7 @@ export function WidgetWindow({ onClose }) {
   else if (pw && !ph) ph = (pw * ar.h) / ar.w;
   else if (!ph && !pw) (ph = 5), (pw = (5 * ar.w) / ar.h);
   const cur = DAILY.find((d) => d.id === item) ?? DAILY[0];
-  const STAGE_H = 400;
+  const STAGE_H = 380;
   const STAGE_W = W - 48;
   const k = Math.min((STAGE_H * 0.78) / Math.max(ph, cur.h), (STAGE_W * 0.9) / (pw + cur.w + 3));
 
@@ -202,7 +204,7 @@ export function WidgetWindow({ onClose }) {
         </span>
       </div>
 
-        <div className="wdg-body">
+        <div className="wdg-body" style={{ height: BODY_H }}>
           <div className="wdg-stage" style={{ height: STAGE_H }}>
             <span className="wdg-float wdg-float--bug" title="Report a problem">
               <Icon name="bug" size={16} />
@@ -265,9 +267,9 @@ export function WidgetWindow({ onClose }) {
             <button type="button" className="wdg-enquire">ENQUIRE</button>
           </div>
 
-          <div className="wdg-foot">
-            <button type="button" className="btn btn--primary">Save and approve and next</button>
-          </div>
+        </div>
+        <div className="wdg-foot">
+          <button type="button" className="btn btn--primary">Save and approve and next</button>
         </div>
     </div>
     </>,

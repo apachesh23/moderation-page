@@ -209,7 +209,7 @@
 .wdg-head-btns { margin-left: auto; display: flex; gap: 2px; }
 .wdg-icon { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #27272a; cursor: pointer; }
 .wdg-icon:hover { background: #e9e9eb; }
-.wdg-body { overflow-y: auto; }
+.wdg-body { flex: none; max-height: calc(100vh - 16px - 44px - 57px); overflow-y: auto; }
 .wdg-stage { position: relative; display: grid; place-items: center; background: #efeeec; }
 .wdg-float { position: absolute; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); color: #3f3f46; }
 .wdg-float--bug { left: 12px; top: 12px; color: #c2410c; }
