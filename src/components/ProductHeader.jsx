@@ -33,7 +33,7 @@ const PUBLISHED = [{ id: 'True', label: 'True' }, { id: 'False', label: 'False' 
  *   Retailer / Status / Tags и Brand / External Id / Published — поуже (значения короткие),
  *   Category / Name / Weight — пошире; таблица размеров — под Notes и Комментарием для БП.
  *   ряды 2-4 слева (1-6), по тем же границам колонок, что ряд 1:
- *     Comments (4 колонки) + Комментарии (2) / Status · External Id · Name (+ parsed под ним) / Tags · Published · Weight
+ *     Comments + Комментарии / Status · External Id · Name / Tags · Published · Weight (под Status и External Id) + parsed (под Name)
  *   ряды 2-4 справа (7-10): таблица размеров
  */
 // Name и размеры от парсера берутся из мок-товара (products.js). Name можно поменять вручную, parsed-имя остаётся видно под полем.
@@ -160,37 +160,39 @@ export function ProductHeader() {
               showColors={lab.statusColors}
             />
             <TextField label="External Id" value={f.externalId} onChange={upd('externalId')} />
-            {/* Name + под ним имя, которое определил парсер */}
-            <div className="ph-name">
-              <TextField label="Name" value={f.name} onChange={upd('name')} />
-              <div className="ph-parsed-name">
-                <span className="ph-parsed-tag" title="Определено парсером при поступлении продукта">parsed</span>
-                <span className="pk-ellipsis" title={PARSED_NAME}>{PARSED_NAME}</span>
-                {f.name !== PARSED_NAME && (
-                  <button type="button" className="ph-restore" onClick={() => upd('name')(PARSED_NAME)}>
-                    Restore
-                  </button>
-                )}
-              </div>
-            </div>
+            <TextField label="Name" value={f.name} onChange={upd('name')} />
           </div>
-          {/* Tags · Published · Weight — по тем же трём колонкам, что Status · External Id · Name */}
-          <div className="ph-row ph-row--3 ph-meta-row">
-            <div className="ph-meta-item">
-              <span className="ph-meta-label" id="tags-label">Tags</span>
-              {/* клик по тегу — окно выбора (кнопки Edit больше нет) */}
-              <TagButton labelId="tags-label" value={f.tag} onChange={upd('tag')} />
-            </div>
-            <div className="ph-meta-item">
-              <span className="ph-meta-label" id="published-label">Published</span>
-              <div className="ph-meta-control">
-                <Picker labelId="published-label" items={PUBLISHED} value={f.published} onChange={upd('published')} search={false} />
+          {/* Tags · Published · Weight — компактно под Status и External Id; под Name — имя от парсера */}
+          <div className="ph-row ph-meta-row">
+            <div className="ph-meta">
+              <div className="ph-meta-item">
+                <span className="ph-meta-label" id="tags-label">Tags</span>
+                {/* клик по тегу — окно выбора (кнопки Edit больше нет) */}
+                <TagButton labelId="tags-label" value={f.tag} onChange={upd('tag')} />
               </div>
+              <div className="ph-meta-item">
+                <span className="ph-meta-label" id="published-label">Published</span>
+                <div className="ph-published">
+                  <Picker labelId="published-label" items={PUBLISHED} value={f.published} onChange={upd('published')} search={false} />
+                </div>
+              </div>
+              <label className="ph-meta-item">
+                <span className="ph-meta-label">Weight</span>
+                <span className="ph-weight">
+                  <input className="control" inputMode="decimal" aria-label="Weight, ct" value={f.weight} onChange={(e) => upd('weight')(e.target.value)} />
+                  <span className="ph-weight-unit" aria-hidden="true">ct</span>
+                </span>
+              </label>
             </div>
-            <label className="ph-meta-item">
-              <span className="ph-meta-label">Weight, ct</span>
-              <input className="control ph-meta-control" value={f.weight} onChange={(e) => upd('weight')(e.target.value)} />
-            </label>
+            <div className="ph-parsed-name">
+              <span className="ph-parsed-tag" title="Определено парсером при поступлении продукта">parsed</span>
+              <span className="pk-ellipsis" title={PARSED_NAME}>{PARSED_NAME}</span>
+              {f.name !== PARSED_NAME && (
+                <button type="button" className="ph-restore" onClick={() => upd('name')(PARSED_NAME)}>
+                  Restore
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
