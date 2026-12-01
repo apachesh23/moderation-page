@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { Tooltip } from '../Tooltip.jsx';
 
 /*
  * Направляющие, как в Photoshop.
  *   Вдоль верхнего и левого края холста — узкие «линейки» (полосы).
  *     Потянуть из верхней — горизонтальная направляющая, из левой — вертикальная.
  *   Направляющую можно перетащить. Чтобы удалить — утащить обратно на линейку или дважды кликнуть по ней.
+ *   Квадрат в углу, где сходятся линейки, — клик удаляет все направляющие.
  *   Магнит: при перетаскивании липнет к краям продукта, кропа, картинки и к её центру. Alt — без магнита.
  *   Пока тянешь, рядом с линией видна координата в px картинки.
  * Направляющие — подсказка для глаза, не данные товара: хранятся только в интерфейсе, свои у каждой картинки,
@@ -46,21 +48,29 @@ export function Guides({ guides, onChange, view, canvasRect, snaps }) {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    // двойной клик по направляющей — удалить (ловим по второму нажатию: dblclick не доходит, линия перерисовывается)
+    if (i >= 0 && e.detail >= 2) {
+      remove(axis, i);
+      return;
+    }
     const list = guides[axis];
+    let moved = false;
     let cur = { axis, i, value: i >= 0 ? list[i] : toImg(axis, e), out: i < 0 };
     setDrag(cur);
     const move = (ev) => {
+      moved = true;
       cur = { ...cur, value: snap(axis, toImg(axis, ev), ev), out: overRuler(axis, ev) };
       setDrag(cur);
     };
     const up = () => {
       window.removeEventListener('mousemove', move);
       window.removeEventListener('mouseup', up);
+      setDrag(null);
+      if (i >= 0 && !moved) return; // просто клик — ничего не меняем
       const next = { ...guides, [axis]: [...list] };
       if (cur.i >= 0) next[axis].splice(cur.i, 1);
       if (!cur.out) next[axis].push(Math.round(cur.value * 10) / 10);
       onChange(next);
-      setDrag(null);
     };
     window.addEventListener('mousemove', move);
     window.addEventListener('mouseup', up);
@@ -79,8 +89,19 @@ export function Guides({ guides, onChange, view, canvasRect, snaps }) {
   return (
     <>
       {/* линейки: тянуть отсюда */}
-      <div className="gd-ruler gd-ruler--h" onMouseDown={start('h', -1)} title="" aria-hidden="true" />
+      <div className="gd-ruler gd-ruler--h" onMouseDown={start('h', -1)} aria-hidden="true" />
       <div className="gd-ruler gd-ruler--v" onMouseDown={start('v', -1)} aria-hidden="true" />
+      {/* угол, где сходятся линейки: очистить все направляющие */}
+      <Tooltip text="Очистить направляющие" hint={guides.h.length + guides.v.length ? `Удалить все (${guides.h.length + guides.v.length})` : 'Направляющих нет'} placement="bottom">
+        <button
+          type="button"
+          className="gd-corner"
+          aria-label="Clear all guides"
+          disabled={!guides.h.length && !guides.v.length}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={() => onChange({ h: [], v: [] })}
+        />
+      </Tooltip>
 
       {['h', 'v'].map((axis) =>
         lines(axis).map((g) => (
@@ -89,7 +110,6 @@ export function Guides({ guides, onChange, view, canvasRect, snaps }) {
             className={`gd-line gd-line--${axis} ${g.active ? 'is-active' : ''} ${g.out ? 'is-out' : ''}`}
             style={axis === 'h' ? { top: pos('h', g.value) } : { left: pos('v', g.value) }}
             onMouseDown={g.active ? undefined : start(axis, g.i)}
-            onDoubleClick={() => g.i >= 0 && remove(axis, g.i)}
           >
             {g.active && <span className="gd-val">{g.out ? 'Удалить' : `${axis === 'h' ? 'Y' : 'X'} ${Math.round(g.value)}`}</span>}
           </div>

@@ -568,3 +568,8 @@
 .gd-line--v .gd-val { top: 20px; left: 6px; }
 .gd-line.is-out .gd-val { background: #dc2626; }
 .ed-canvas.is-panning .gd-line, .ed-canvas.is-alt-pan .gd-line { pointer-events: none; }
+/* угол линеек: клик — очистить все направляющие */
+.ed-canvas > .tt:has(> .gd-corner) { position: absolute; z-index: 19; left: 0; top: 0; }
+.gd-corner { display: block; width: 14px; height: 14px; padding: 0; border: 0; background: rgba(100, 116, 139, .3); cursor: pointer; }
+.gd-corner:hover:not(:disabled) { background: #dc2626; }
+.gd-corner:disabled { cursor: default; }
