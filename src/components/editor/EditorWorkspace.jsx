@@ -188,6 +188,12 @@ export function EditorWorkspace() {
   const assign = (imageId, projId) => {
     const img = images.find((i) => i.id === imageId);
     if (!img) return;
+    // та же картинка уже стоит — ничего не сбрасываем (случайный двойной клик не теряет кроп, маску и т.д.)
+    if (projections[projId]?.imageId === imageId) {
+      setProjection(projId);
+      notify(`${labelOf(projId)}: это изображение уже стоит`);
+      return;
+    }
     setProjections((p) => ({ ...p, [projId]: { src: img.src, size: img.size, imageId } }));
     setEdits(({ [projId]: _old, ...rest }) => rest);
     setProjection(projId);

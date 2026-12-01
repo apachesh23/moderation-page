@@ -9,7 +9,8 @@ import { DRAG_TYPE } from './dnd.js';
 /*
  * Левая колонка редактора: проекции (одна строка + поповер «All sides»), список изображений, загрузка.
  * Source URL — в блоке Actions: он нужен всегда, а эту панель можно скрыть.
- * Изображения — все списком со скроллом. Их можно перетаскивать в проекции и на холст.
+ * Изображения — все списком со скроллом. Их можно перетаскивать в проекции и на холст,
+ * или дважды кликнуть — картинка встанет в текущую проекцию.
  */
 export function EditorSidebar({ images, projections, projection, onProjection, onAssign, onRemoveProjection, onRedo, onUploaded, onHoverImage }) {
   const [selectedImg, setSelectedImg] = useState(images[0]?.id);
@@ -40,6 +41,7 @@ export function EditorSidebar({ images, projections, projection, onProjection, o
         </div>
 
         {/* просмотр закрывается, только когда курсор ушёл из списка целиком: промежутки между строками его не сбрасывают */}
+        <span id="ed-imgs-hint" className="sr-only">Двойной клик — поставить в текущую проекцию</span>
         <ul className="ed-imgs" onMouseLeave={() => onHoverImage?.(null)}>
           {images.map((img) => {
             const file = img.fileName ?? (img.src ? decodeURIComponent(img.src.split('/').pop()) : `image.${img.ext}`);
@@ -59,7 +61,18 @@ export function EditorSidebar({ images, projections, projection, onProjection, o
                 }}
                 onDragEnd={() => setDragging(null)}
               >
-                <button type="button" className="ed-img-main" onClick={() => setSelectedImg(img.id)} aria-pressed={selectedImg === img.id}>
+                <button
+                  type="button"
+                  className="ed-img-main"
+                  onClick={() => setSelectedImg(img.id)}
+                  // двойной клик — поставить картинку в текущую проекцию (альтернатива перетаскиванию)
+                  onDoubleClick={() => {
+                    onHoverImage?.(null);
+                    onAssign(img.id, projection);
+                  }}
+                  aria-pressed={selectedImg === img.id}
+                  aria-describedby="ed-imgs-hint"
+                >
                   <span className="ed-img-thumb">
                     <Thumb src={img.src} size={40} />
                     {img.original && <span className="ed-badge">Original</span>}
