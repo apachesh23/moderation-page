@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { usePageUi } from '../data/PageUiContext.jsx';
 import { Icon } from './Icon.jsx';
 import { WidgetWindow } from './WidgetWindow.jsx';
 import { SourceLink } from './SourceLink.jsx';
@@ -11,6 +12,12 @@ import { SourceLink } from './SourceLink.jsx';
  */
 export function ProductActions() {
   const [widget, setWidget] = useState(false);
+  // пока открыт виджет, плавающая панель Save спрятана (SaveBar)
+  const { setWidgetOpen } = usePageUi();
+  useEffect(() => {
+    setWidgetOpen(widget);
+    return () => setWidgetOpen(false);
+  }, [widget, setWidgetOpen]);
   return (
     <section id="product-actions" className="card actions" aria-label="Product actions">
       <div className="actions-head">
