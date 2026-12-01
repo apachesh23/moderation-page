@@ -6,7 +6,7 @@
   cursor: pointer; text-align: left; user-select: none;
 }
 /* выбранное в multi — одной строкой (ChipsFit): что не влезло — «+N»; поле не растёт */
-.pk-trigger.has-chips { flex-wrap: nowrap; }
+.pk-trigger.has-chips { flex-wrap: nowrap; padding-right: 38px; } /* «+N» не прилипает к стрелке списка */
 .pk-chips { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
 .pk-chips > .pk-chip { flex: 0 1 auto; min-width: 0; }
 .pk-chips > .tt { flex: none; }
