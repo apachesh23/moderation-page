@@ -1,0 +1,100 @@
+import { useState } from 'react';
+
+/*
+ * Направляющие, как в Photoshop.
+ *   Вдоль верхнего и левого края холста — узкие «линейки» (полосы).
+ *     Потянуть из верхней — горизонтальная направляющая, из левой — вертикальная.
+ *   Направляющую можно перетащить. Чтобы удалить — утащить обратно на линейку или дважды кликнуть по ней.
+ *   Магнит: при перетаскивании липнет к краям продукта, кропа, картинки и к её центру. Alt — без магнита.
+ *   Пока тянешь, рядом с линией видна координата в px картинки.
+ * Направляющие — подсказка для глаза, не данные товара: хранятся только в интерфейсе, свои у каждой картинки,
+ * общие для всех режимов. Координаты — в px картинки (кадра), поэтому при зуме и pan линии едут вместе с картинкой.
+ *   guides = { h: [y...], v: [x...] }; onChange(next).
+ *   view — { z, x, y }; canvasRect() — прямоугольник холста; snaps = { xs: [...], ys: [...] } — линии магнита.
+ */
+const RULER = 14; // толщина линейки, экранные px
+const SNAP_PX = 6;
+
+export function Guides({ guides, onChange, view, canvasRect, snaps }) {
+  const [drag, setDrag] = useState(null); // { axis: 'h'|'v', i, value, out }
+
+  const toImg = (axis, e) => {
+    const r = canvasRect();
+    return axis === 'h' ? (e.clientY - r.top - view.y) / view.z : (e.clientX - r.left - view.x) / view.z;
+  };
+  const snap = (axis, v, e) => {
+    if (e.altKey) return v;
+    const list = axis === 'h' ? snaps.ys : snaps.xs;
+    let best = v;
+    let d = SNAP_PX / view.z;
+    for (const t of list) {
+      if (Math.abs(t - v) <= d) {
+        d = Math.abs(t - v);
+        best = t;
+      }
+    }
+    return best;
+  };
+  // курсор над своей линейкой — направляющая будет удалена
+  const overRuler = (axis, e) => {
+    const r = canvasRect();
+    return axis === 'h' ? e.clientY - r.top < RULER : e.clientX - r.left < RULER;
+  };
+
+  // i = -1 — новая направляющая (из линейки)
+  const start = (axis, i) => (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const list = guides[axis];
+    let cur = { axis, i, value: i >= 0 ? list[i] : toImg(axis, e), out: i < 0 };
+    setDrag(cur);
+    const move = (ev) => {
+      cur = { ...cur, value: snap(axis, toImg(axis, ev), ev), out: overRuler(axis, ev) };
+      setDrag(cur);
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+      const next = { ...guides, [axis]: [...list] };
+      if (cur.i >= 0) next[axis].splice(cur.i, 1);
+      if (!cur.out) next[axis].push(Math.round(cur.value * 10) / 10);
+      onChange(next);
+      setDrag(null);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+  const remove = (axis, i) => onChange({ ...guides, [axis]: guides[axis].filter((_, k) => k !== i) });
+
+  // линии к показу: во время перетаскивания — её текущее положение вместо сохранённого
+  const lines = (axis) => {
+    const list = guides[axis].map((value, i) => ({ value, i }));
+    if (!drag || drag.axis !== axis) return list;
+    const rest = list.filter((g) => g.i !== drag.i);
+    return [...rest, { value: drag.value, i: drag.i, active: true, out: drag.out }];
+  };
+  const pos = (axis, v) => (axis === 'h' ? view.y + v * view.z : view.x + v * view.z);
+
+  return (
+    <>
+      {/* линейки: тянуть отсюда */}
+      <div className="gd-ruler gd-ruler--h" onMouseDown={start('h', -1)} title="" aria-hidden="true" />
+      <div className="gd-ruler gd-ruler--v" onMouseDown={start('v', -1)} aria-hidden="true" />
+
+      {['h', 'v'].map((axis) =>
+        lines(axis).map((g) => (
+          <div
+            key={`${axis}${g.i}${g.active ? 'a' : ''}`}
+            className={`gd-line gd-line--${axis} ${g.active ? 'is-active' : ''} ${g.out ? 'is-out' : ''}`}
+            style={axis === 'h' ? { top: pos('h', g.value) } : { left: pos('v', g.value) }}
+            onMouseDown={g.active ? undefined : start(axis, g.i)}
+            onDoubleClick={() => g.i >= 0 && remove(axis, g.i)}
+          >
+            {g.active && <span className="gd-val">{g.out ? 'Удалить' : `${axis === 'h' ? 'Y' : 'X'} ${Math.round(g.value)}`}</span>}
+          </div>
+        )),
+      )}
+    </>
+  );
+}

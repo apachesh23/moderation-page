@@ -8,6 +8,7 @@ import { EMPTY_EDIT, autoCropRect, buildMaskUrl, rotatedFrame } from './cropMath
 import { transformMarkup } from './markupTransform.js';
 import { PositionBackdrop, loadPositionBg, positionScene } from './modes/PositionTool.jsx';
 import { HotkeysHelp } from './HotkeysHelp.jsx';
+import { Guides } from './Guides.jsx';
 import { hotkeyAllowed } from './hotkeys.js';
 import { useLab } from '../../lab/LabContext.jsx';
 import { Tooltip } from '../Tooltip.jsx';
@@ -54,6 +55,8 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   const [panning, setPanning] = useState(false);
   const [dropOver, setDropOver] = useState(false);
   const [posBg, setPosBg] = useState(loadPositionBg); // фон режима Position: white | silhouette
+  // направляющие (Guides.jsx): свои у каждой картинки, общие для всех режимов; только интерфейс, не данные товара
+  const [guidesBySrc, setGuidesBySrc] = useState({});
   const viewRef = useRef(view);
   viewRef.current = view;
   const editRef = useRef(edit);
@@ -482,6 +485,19 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   const Tool = side && frame ? MODE_TOOLS[mode] : null;
   // пунктир: границы кропа, если он задан (видно, плотно ли обрезан продукт), иначе — габарит предмета
   const outline = edit.crop ?? bounds;
+  const guides = guidesBySrc[src] ?? { h: [], v: [] };
+  // магнит направляющих: края продукта, кропа, картинки и её центр
+  const guideSnaps = useMemo(() => {
+    if (!frame) return { xs: [], ys: [] };
+    const xs = [0, frame.w, frame.w / 2];
+    const ys = [0, frame.h, frame.h / 2];
+    for (const r of [bounds, edit.crop]) {
+      if (!r) continue;
+      xs.push(r.x, r.x + r.w, r.x + r.w / 2);
+      ys.push(r.y, r.y + r.h, r.y + r.h / 2);
+    }
+    return { xs, ys };
+  }, [frame, bounds, edit.crop]);
   const isPos = mode === 'position';
   const showBounds = !!(outline && frame && mode !== 'crop' && !isPos);
   // вне режима Crop показываем результат кропа
@@ -630,6 +646,10 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       )}
 
       {/* подпись проекции — левый нижний угол; сверху по центру — полный экран */}
+      {side && frame && (
+        <Guides guides={guides} onChange={(g) => setGuidesBySrc((m) => ({ ...m, [src]: g }))} view={view} canvasRect={() => ref.current.getBoundingClientRect()} snaps={guideSnaps} />
+      )}
+
       <span className="ed-canvas-cap">{caption}</span>
       {onToggleFull && (
         <Tooltip text={full ? 'Выйти из полного экрана' : 'Полный экран'} keys={full ? ['Esc'] : ['Shift', 'F']} placement="bottom">
