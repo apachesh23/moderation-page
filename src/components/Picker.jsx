@@ -23,7 +23,7 @@ export function Picker({
   tree = false,
   placeholder = 'Select…',
   descMode = 'inline',
-  chipMode = 'chips',
+  chipMode = 'count', // в поле — первый выбранный + «+N» (запечатано из Lab); 'chips' — чипы в строку
   showColors = true,
   popWidth,
   align = 'left',

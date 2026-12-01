@@ -129,7 +129,6 @@ export function ProductHeader() {
           onChange={upd('bpComments')}
           multiple
           search
-          chipMode={lab.multiDisplay}
           popWidth={420}
           align="right"
         />
@@ -146,8 +145,7 @@ export function ProductHeader() {
               onChange={upd('modComments')}
               multiple
               search
-              chipMode={lab.multiDisplay}
-              descMode={lab.commentDescriptions}
+                  descMode={lab.commentDescriptions}
               popWidth={440}
             />
           </div>
