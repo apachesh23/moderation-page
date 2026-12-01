@@ -32,9 +32,10 @@ export function CropTool({ ctx }) {
   // линии магнита: края области + края предмета (габарит считает холст, ctx.bounds)
   const bounds = ctx.bounds;
   const [guides, setGuides] = useState([]);
+  // + направляющие (ctx.guides): рамка липнет и к ним
   const targets = {
-    xs: [0, W, ...(bounds ? [bounds.x, bounds.x + bounds.w] : [])],
-    ys: [0, H, ...(bounds ? [bounds.y, bounds.y + bounds.h] : [])],
+    xs: [0, W, ...(bounds ? [bounds.x, bounds.x + bounds.w] : []), ...(ctx.guides?.v ?? [])],
+    ys: [0, H, ...(bounds ? [bounds.y, bounds.y + bounds.h] : []), ...(ctx.guides?.h ?? [])],
   };
   const snapOn = (ev) => !ratio && !ev.altKey;
   const tol = 8 / view.z; // 8 экранных px

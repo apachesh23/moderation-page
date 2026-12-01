@@ -41,8 +41,8 @@ export function SimpleTool({ ctx }) {
 
   // магнит — к краям области и предмета (в локальных координатах)
   const targets = {
-    xs: [0, W, ...(bounds ? [bounds.x - area.x, bounds.x + bounds.w - area.x] : [])],
-    ys: [0, H, ...(bounds ? [bounds.y - area.y, bounds.y + bounds.h - area.y] : [])],
+    xs: [0, W, ...(bounds ? [bounds.x - area.x, bounds.x + bounds.w - area.x] : []), ...(ctx.guides?.v ?? []).map((x) => x - area.x)],
+    ys: [0, H, ...(bounds ? [bounds.y - area.y, bounds.y + bounds.h - area.y] : []), ...(ctx.guides?.h ?? []).map((y) => y - area.y)],
   };
   const withSnap = (ev, rect, edges) => {
     if (ratio || ev.altKey) {

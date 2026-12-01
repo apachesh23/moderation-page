@@ -80,6 +80,23 @@ export function EditorWorkspace() {
   const [mode, setMode] = useState('measure');
   const [canvasColor, setCanvasColor] = useState(loadCanvasColor);
   // вид картинки на холсте: как есть / чёрно-белая маска
+  // направляющие: показать / скрыть (кнопка после Image / Alpha mask, клавиша ;), запоминается в браузере
+  const [showGuides, setShowGuides] = useState(() => {
+    try {
+      return localStorage.getItem('moderation-guides') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const toggleGuides = () =>
+    setShowGuides((v) => {
+      try {
+        localStorage.setItem('moderation-guides', v ? 'off' : 'on');
+      } catch {
+        /* без хранилища */
+      }
+      return !v;
+    });
   const [display, setDisplay] = useState(() => {
     try {
       return localStorage.getItem('moderation-canvas-display') === 'mask' ? 'mask' : 'image';
@@ -259,6 +276,9 @@ export function EditorWorkspace() {
       // X, как в Photoshop: два последних цвета фона меняются местами
       e.preventDefault();
       changeCanvasColor(swapCanvasColor(canvasColor));
+    } else if (e.code === 'Semicolon' && !e.shiftKey) {
+      e.preventDefault();
+      toggleGuides();
     } else if (e.code === 'KeyM' && !e.shiftKey) {
       e.preventDefault();
       changeDisplay(display === 'mask' ? 'image' : 'mask');
@@ -306,6 +326,11 @@ export function EditorWorkspace() {
             </Tooltip>
           ))}
         </div>
+        <Tooltip text={showGuides ? 'Скрыть направляющие' : 'Показать направляющие'} hint="Тянуть с верхнего / левого края холста" keys={[';']} placement="bottom">
+          <button type="button" className={`ed-icon-btn ${showGuides ? 'is-on' : ''}`} aria-pressed={showGuides} aria-label="Guides" onClick={() => toggleGuides()}>
+            <Icon name="guides" size={16} />
+          </button>
+        </Tooltip>
         </div>
 
         <div className="ed-modes" role="tablist" aria-label="Editor mode">
@@ -386,6 +411,7 @@ export function EditorWorkspace() {
           onDimChange={dims.setDimCm}
           full={full}
           onToggleFull={toggleFull}
+          showGuides={showGuides}
         />
 
         {/* пустой фильтр — колонку не показываем, холст занимает её место; фильтр в шапке остаётся */}

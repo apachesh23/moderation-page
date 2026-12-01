@@ -23,6 +23,7 @@ const HANDLE_PX = 11; // радиус хэндла на экране
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const EDGE_PX = 6; // допуск попадания в грань на экране
+const GUIDE_SNAP_PX = 8; // магнит угла к направляющим, экранные px
 const ALIGN_PX = 24; // Shift: на каком расстоянии (экранные px) угол выравнивается по другому углу
 
 function distToSegment(p, a, b) {
@@ -119,6 +120,15 @@ export function RoomTool({ ctx }) {
           // угол — свободно, в пределах картинки
           let q = { x: clamp(p.x, 0, frame.w), y: clamp(p.y, 0, frame.h) };
           const g = [];
+          // лёгкий магнит к направляющим (Alt — без магнита)
+          if (!ev.altKey && !ev.shiftKey) {
+            const tolG = GUIDE_SNAP_PX * inv;
+            const nearG = (v, list) => list.reduce((best, t) => (Math.abs(t - v) <= tolG && (best === null || Math.abs(t - v) < Math.abs(best - v)) ? t : best), null);
+            const gx = nearG(q.x, ctx.guides?.v ?? []);
+            const gy = nearG(q.y, ctx.guides?.h ?? []);
+            if (gx !== null) q = { ...q, x: gx };
+            if (gy !== null) q = { ...q, y: gy };
+          }
           if (ev.shiftKey) {
             // выравнивание по остальным углам: по каждой оси — ближайший угол, если он достаточно близко
             const others = r0.pts.filter((_, i) => i !== hit.i);
