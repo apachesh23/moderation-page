@@ -10,7 +10,6 @@ import { RedoModal } from './RedoModal.jsx';
 import { SimilarPanel } from './SimilarPanel.jsx';
 import { Picker } from '../Picker.jsx';
 import { SIMILAR_FILTERS, getSimilar } from '../../data/similar.js';
-import { useLab } from '../../lab/LabContext.jsx';
 import { useProduct } from '../../data/useProduct.js';
 import { useDims } from '../../data/DimsContext.jsx';
 import { PROJECTIONS } from '../../data/mock.js';
@@ -76,7 +75,6 @@ function keepFocusOnMouse(e) {
 }
 
 export function EditorWorkspace() {
-  const { lab } = useLab();
   const product = useProduct();
   const dims = useDims(); // размеры товара из шапки (общие)
   const [mode, setMode] = useState('measure');
@@ -353,7 +351,7 @@ export function EditorWorkspace() {
             onAssign={assign}
             onRemoveProjection={removeProjection}
             onRedo={setRedoImage}
-            onHoverImage={lab.hoverPreview ? hoverImage : undefined}
+            onHoverImage={hoverImage}
             onUploaded={(img) => {
               setImages((list) => [...list, img]);
               notify(`Uploaded ${img.fileName}`);
