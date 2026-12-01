@@ -250,7 +250,7 @@
 
 /* Колонка выровнена по фильтру в шапке: левый край карточек = левый край дропдауна,
    правый край = правый край кнопки скрытия панели (padding шапки 14 + кнопка 28 + gap 8). */
-.editor { --sim-filter-w: 212px; --sim-pad-l: 12px; }
+.editor { --sim-filter-w: 164px; --sim-pad-l: 12px; } /* узкая колонка, как в оригинале (~226px) */
 .ed-props.sim {
   flex: 0 0 calc(var(--sim-filter-w) + 8px + 28px + 14px + var(--sim-pad-l));
   display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--surface-2);

@@ -322,7 +322,7 @@ export function EditorWorkspace() {
           {rightOpen && (
             <div className="ed-sim-filter">
               <span id="sim-filter-label" className="sr-only">Similar products filter</span>
-              <Picker labelId="sim-filter-label" items={filterItems} value={similarFilter} onChange={setSimilarFilter} search={false} align="right" />
+              <Picker labelId="sim-filter-label" items={filterItems} value={similarFilter} onChange={setSimilarFilter} search={false} align="right" popWidth={230} />
             </div>
           )}
           <button
