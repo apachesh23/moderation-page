@@ -51,6 +51,10 @@ export function StickyProductBar({ anchorRef, f, upd, published }) {
     return () => window.removeEventListener('resize', check);
   }, [shown]);
 
+  // пустое место панели за контейнером. Проверяем по DOM: события из порталов (окно Tags, тултипы) тоже всплывают сюда
+  // по дереву React, но лежат вне панели — их не считаем
+  const outside = (e) => e.currentTarget.contains(e.target) && !innerRef.current?.contains(e.target);
+
   const toTop = () => {
     const el = anchorRef.current;
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - NAVBAR_H - 12, behavior: 'smooth' });
@@ -63,8 +67,8 @@ export function StickyProductBar({ anchorRef, f, upd, published }) {
       aria-label="Product summary"
       aria-hidden={!shown}
       inert={!shown ? '' : undefined}
-      onClick={(e) => !innerRef.current?.contains(e.target) && !e.target.closest('.psb-top') && toTop()}
-      onMouseMove={(e) => setHot(!innerRef.current?.contains(e.target))}
+      onClick={(e) => outside(e) && !e.target.closest('.psb-top') && toTop()}
+      onMouseMove={(e) => setHot(outside(e))}
       onMouseLeave={() => setHot(false)}
     >
       <div className="page-width">
