@@ -11,7 +11,8 @@ import { useDims } from '../data/DimsContext.jsx';
  *   вкладки On model / On me / Compare; карусель Daily Items; название, цена, ENQUIRE; Save and approve and next.
  * Фидбек модераторов: окно перекрывает данные, которые надо проверить перед Save, — поэтому:
  *   окно плавающее, тянется за шапку в любое место экрана, позиция запоминается (localStorage);
- *   фон под окном слегка затемнён, но страница остаётся рабочей (затемнение не ловит клики).
+ *   фон под окном слегка затемнён; клик по затемнению (вне окна) или Esc — закрыть.
+ *   Страницу под затемнением видно и можно прокручивать колесом.
  * Сравнение в масштабе: продукт и предмет — по реальным размерам (продукт — из размеров товара, cm).
  */
 
@@ -133,6 +134,17 @@ export function WidgetWindow({ onClose }) {
       ro.disconnect();
     };
   }, []);
+  // Esc — закрыть
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   // после первой отрисовки высота известна — поправить позицию
   useLayoutEffect(() => setPos((p) => clamp(p)), []);
 
@@ -173,7 +185,7 @@ export function WidgetWindow({ onClose }) {
 
   return createPortal(
     <>
-    <div className="wdg-backdrop" aria-hidden="true" />
+    <div className="wdg-backdrop" aria-hidden="true" onMouseDown={onClose} />
     <div ref={winRef} className={`wdg ${dragging ? 'is-dragging' : ''}`} style={{ left: pos.x, top: pos.y, width: W }} role="dialog" aria-label="Widget preview">
       <div className="wdg-head" onMouseDown={startDrag}>
         <Icon name="move" size={14} />
