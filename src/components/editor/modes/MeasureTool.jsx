@@ -314,7 +314,7 @@ export function MeasureTool({ ctx }) {
     const copy = { ...m0, id: newId(), x1: m0.x1 + ox, y1: m0.y1 + oy, x2: m0.x2 + ox, y2: m0.y2 + oy, scaling: asScaling };
     const list = ctx.editRef.current.measures.map((m) => (asScaling ? { ...m, scaling: false } : m));
     setMeasures([...list, copy]);
-    setMenu(null);
+    // меню остаётся открытым на оригинале (он и остаётся выделенным) — можно дублировать дальше или менять настройки
   };
 
   // какая стрелка (и какой её конец) под курсором
