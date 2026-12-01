@@ -276,21 +276,17 @@ export function frameAlpha(src, edit, frame) {
 }
 
 /*
- * От точки (x, y0) вниз до первого непрозрачного пикселя продукта (alpha ≥ 128) в полосе x ± band
- * (полоса — чтобы не проскочить в щель между звеньями цепочки). Если стартовая точка уже на продукте —
- * сначала выходим из него. Не нашли до yMax — возвращаем yMax.
+ * Внешний край продукта под точкой (x, y0): ищем снизу (со стороны пустого фона) вверх до y0 первый
+ * непрозрачный пиксель (alpha ≥ 128) в полосе x ± band — т.е. самый нижний пиксель продукта под точкой
+ * (у браслета — внешний край нижней цепочки). Ничего нет — возвращаем fallback.
  */
-export function firstOpaqueBelow({ a, W, H }, x, y0, yMax, band = 2) {
+export function outerOpaqueBelow({ a, W, H }, x, y0, fallback, band = 2) {
   const cx = Math.round(x);
   const x0 = Math.max(0, cx - band);
   const x1 = Math.min(W - 1, cx + band);
-  const end = Math.min(H - 1, Math.round(yMax));
-  const hit = (y) => {
-    for (let xx = x0; xx <= x1; xx++) if (a[y * W + xx] >= 128) return true;
-    return false;
-  };
-  let y = Math.max(0, Math.round(y0) + 1);
-  while (y <= end && hit(y)) y++; // стартовали на продукте — выходим из него
-  for (; y <= end; y++) if (hit(y)) return y;
-  return yMax;
+  const top = Math.max(0, Math.round(y0) + 1);
+  for (let y = H - 1; y >= top; y--) {
+    for (let xx = x0; xx <= x1; xx++) if (a[y * W + xx] >= 128) return y + 1; // +1 — по нижней кромке пикселя
+  }
+  return fallback;
 }

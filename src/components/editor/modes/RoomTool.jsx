@@ -4,13 +4,13 @@ import { MeasuresView } from './MeasureTool.jsx';
 import { newMeasureId } from './measureDefaults.js';
 import { useMeasuresToggle } from './useMeasuresToggle.js';
 import { Tooltip } from '../../Tooltip.jsx';
-import { firstOpaqueBelow, frameAlpha } from '../cropMath.js';
+import { frameAlpha, outerOpaqueBelow } from '../cropMath.js';
 
 /*
  * Режим Room: зелёный четырёхугольник (область продукта для примерки в комнате) — на проекции только один.
  *   Предустановки формы:
  *     Rectangle — если есть горизонтальная стрелка Size 0 (Measure): верхние углы в её концах, нижние — ровно вниз
- *       до первого непрозрачного пикселя продукта под ними (например, до цепочки браслета); без Size 0 — горизонтальный (~2.5 : 1) по центру продукта;
+ *       до внешнего края продукта под ними (самый нижний непрозрачный пиксель — у браслета внешний край цепочки); без Size 0 — горизонтальный (~2.5 : 1) по центру продукта;
  *     Rhombus — по габариту продукта (вершины — середины его сторон).
  *   Выбор другой формы пересоздаёт область в этой форме
  *   (повторный клик по текущей форме ничего не делает — правки углов не теряются).
@@ -102,16 +102,16 @@ export function RoomTool({ ctx }) {
     } else if (size0) {
       // от Size 0: верхние углы — концы стрелки, нижние — ровно вниз до нижнего края габарита продукта
       const [l, r] = size0.x1 <= size0.x2 ? [{ x: size0.x1, y: size0.y1 }, { x: size0.x2, y: size0.y2 }] : [{ x: size0.x2, y: size0.y2 }, { x: size0.x1, y: size0.y1 }];
-      // от каждого конца стрелки — ровно вниз до первого непрозрачного пикселя продукта (например, до цепочки);
-      // не нашли (или картинку не прочитать) — до нижнего края габарита продукта / картинки
+      // от каждого конца стрелки — ровно вниз до внешнего края продукта: самый нижний непрозрачный пиксель под ним
+      // (у браслета — внешний край нижней цепочки); не нашли / картинку не прочитать — до края габарита
       const lowest = Math.max(l.y, r.y);
       const fallback = lowest < a.y + a.h - 1 ? a.y + a.h : frame.h;
       let yl = fallback;
       let yr = fallback;
       try {
         const al = await frameAlpha(ctx.src, edit, frame);
-        yl = firstOpaqueBelow(al, l.x, l.y, fallback);
-        yr = firstOpaqueBelow(al, r.x, r.y, fallback);
+        yl = outerOpaqueBelow(al, l.x, l.y, fallback);
+        yr = outerOpaqueBelow(al, r.x, r.y, fallback);
       } catch {
         /* картинку не прочитать — до края габарита */
       }
@@ -285,7 +285,7 @@ export function RoomTool({ ctx }) {
                 : id === 'rhombus'
                   ? 'Ромб по габариту продукта'
                   : size0
-                    ? 'От стрелки Size 0 вниз до первого пикселя продукта'
+                    ? 'От стрелки Size 0 вниз до внешнего края продукта'
                     : 'По центру продукта (стрелки Size 0 нет)'
             }
           >
