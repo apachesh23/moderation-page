@@ -4,7 +4,8 @@ import { EarringThumb } from './Thumb.jsx';
 import { DRAG_TYPE } from './dnd.js';
 import { canvasInkFor, gridLineFor } from './CanvasColors.jsx';
 import { MODE_TOOLS } from './modes/index.js';
-import { EMPTY_EDIT, autoCropRect, buildMaskUrl, clampRect, rotatedFrame } from './cropMath.js';
+import { EMPTY_EDIT, autoCropRect, buildMaskUrl, rotatedFrame } from './cropMath.js';
+import { transformMarkup } from './markupTransform.js';
 import { PositionBackdrop, loadPositionBg, positionScene } from './modes/PositionTool.jsx';
 import { HotkeysHelp } from './HotkeysHelp.jsx';
 import { hotkeyAllowed } from './hotkeys.js';
@@ -366,37 +367,10 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   // общий контекст для инструментов режимов
   // правка проекции; при смене угла рамка кропа сдвигается вслед за центром и остаётся внутри новой области
   // при смене угла рамка кропа и стрелки сдвигаются вслед за центром области
+  // поворот / отражение: разметка пересчитывается вместе с продуктом (markupTransform.js, настройки — Lab)
   const applyEdit = (patch) => {
-    const cur = editRef.current;
-    if (nat && 'rot' in patch) {
-      const a = rotatedFrame(nat.w, nat.h, cur.rot);
-      const b = rotatedFrame(nat.w, nat.h, patch.rot);
-      const dx = (b.w - a.w) / 2;
-      const dy = (b.h - a.h) / 2;
-      if (!('crop' in patch) && cur.crop) {
-        const c = cur.crop;
-        patch = { ...patch, crop: clampRect({ ...c, x: c.x + dx, y: c.y + dy }, b.w, b.h) };
-      }
-      if (!('measures' in patch) && cur.measures?.length) {
-        patch = { ...patch, measures: cur.measures.map((m) => ({ ...m, x1: m.x1 + dx, y1: m.y1 + dy, x2: m.x2 + dx, y2: m.y2 + dy })) };
-      }
-      if (!('curves' in patch) && cur.curves?.length) {
-        patch = { ...patch, curves: cur.curves.map((c) => ({ ...c, points: c.points.map((p) => ({ x: p.x + dx, y: p.y + dy })) })) };
-      }
-      if (!('room' in patch) && cur.room?.length) {
-        patch = { ...patch, room: cur.room.map((r) => ({ ...r, pts: r.pts.map((p) => ({ x: p.x + dx, y: p.y + dy })) })) };
-      }
-      if (!('pos' in patch) && cur.pos) {
-        patch = { ...patch, pos: { x: cur.pos.x + dx, y: cur.pos.y + dy } };
-      }
-      if (!('mask' in patch) && cur.mask?.length) {
-        patch = {
-          ...patch,
-          mask: cur.mask.map((m) =>
-            m.fill ? { ...m, ox: (m.ox ?? 0) + dx, oy: (m.oy ?? 0) + dy } : { ...m, points: m.points.map((p) => ({ x: p.x + dx, y: p.y + dy })) },
-          ),
-        };
-      }
+    if ('rot' in patch || 'fx' in patch || 'fy' in patch) {
+      patch = transformMarkup(nat, editRef.current, patch, { rotate: lab.markupRotate, arrows: lab.arrowRotate, flip: lab.markupFlip });
     }
     onEdit(patch);
   };

@@ -35,7 +35,7 @@ import { WALL, dilate, fillClip, floodRegion, toSpans } from './maskFill.js';
  * Маска хранится в edit.mask в координатах frame:
  *   мазок   — { mode: 'draw'|'erase', size, points: [{x,y}] };
  *   полигон — { mode, poly: true, points };
- *   заливка — { mode, fill: true, ox, oy, spans: [y, x0, x1, ...] } (см. maskFill.js).
+ *   заливка — { mode, fill: true, m, spans: [y, x0, x1, ...] } (см. maskFill.js; m — матрица canvas, меняется при повороте).
  * Контракт ctx — см. CropTool.jsx.
  */
 const BRUSHES = [
@@ -58,10 +58,13 @@ function paint(ctx2d, strokes) {
     ctx2d.strokeStyle = MASK_COLOR;
     ctx2d.fillStyle = MASK_COLOR;
     if (s.fill) {
-      const sp = s.spans;
-      const ox = s.ox ?? 0;
-      const oy = s.oy ?? 0;
-      for (let i = 0; i < sp.length; i += 3) ctx2d.fillRect(ox + sp[i + 1], oy + sp[i], sp[i + 2] - sp[i + 1], 1);
+      // заливка: растр строк (кэш) + её матрица m — при повороте / отражении меняется только матрица, без потерь
+      const r = fillRaster(s.spans);
+      if (!r) continue;
+      ctx2d.save();
+      ctx2d.transform(...(s.m ?? [1, 0, 0, 1, s.ox ?? 0, s.oy ?? 0]));
+      ctx2d.drawImage(r.canvas, r.x, r.y);
+      ctx2d.restore();
       continue;
     }
     const pts = s.points;
@@ -89,6 +92,31 @@ function paint(ctx2d, strokes) {
     }
   }
   ctx2d.globalCompositeOperation = 'source-over';
+}
+
+// растр заливки по её строкам — один раз на заливку (spans не меняются, меняется только матрица)
+const rasterCache = new WeakMap();
+function fillRaster(sp) {
+  if (rasterCache.has(sp)) return rasterCache.get(sp);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < sp.length; i += 3) {
+    y0 = Math.min(y0, sp[i]);
+    y1 = Math.max(y1, sp[i] + 1);
+    x0 = Math.min(x0, sp[i + 1]);
+    x1 = Math.max(x1, sp[i + 2]);
+  }
+  let r = null;
+  if (sp.length) {
+    const c = document.createElement('canvas');
+    c.width = x1 - x0;
+    c.height = y1 - y0;
+    const g = c.getContext('2d');
+    g.fillStyle = MASK_COLOR;
+    for (let i = 0; i < sp.length; i += 3) g.fillRect(sp[i + 1] - x0, sp[i] - y0, sp[i + 2] - sp[i + 1], 1);
+    r = { canvas: c, x: x0, y: y0 };
+  }
+  rasterCache.set(sp, r);
+  return r;
 }
 
 // конец последнего мазка кистью — отсюда идёт Shift-линия
@@ -178,7 +206,7 @@ export function MaskTool({ ctx }) {
         return;
       }
       const spans = toSpans(dilate(res.region, W, H, clip), W, clip);
-      commit([...base, { mode, fill: true, ox: 0, oy: 0, spans }]);
+      commit([...base, { mode, fill: true, m: [1, 0, 0, 1, 0, 0], spans }]);
     }
   };
 
