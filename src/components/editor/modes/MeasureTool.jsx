@@ -125,7 +125,7 @@ function Arrow({ m, inv, active, preview, handles = active, ext = false }) {
             />
           );
         })}
-      <line className="ms-line" x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} strokeWidth={1.5 * inv} strokeDasharray={preview ? `${5 * inv} ${4 * inv}` : undefined} />
+      <line className="ms-line" x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} strokeWidth={(active ? 2 : 1.5) * inv} strokeDasharray={preview ? `${5 * inv} ${4 * inv}` : undefined} />
       <line className="ms-line" x1={m.x1 - nx * tick} y1={m.y1 - ny * tick} x2={m.x1 + nx * tick} y2={m.y1 + ny * tick} strokeWidth={1.5 * inv} />
       <line className="ms-line" x1={m.x2 - nx * tick} y1={m.y2 - ny * tick} x2={m.x2 + nx * tick} y2={m.y2 + ny * tick} strokeWidth={1.5 * inv} />
       <polygon className="ms-head" points={head(m.x2, m.y2, 1)} />
