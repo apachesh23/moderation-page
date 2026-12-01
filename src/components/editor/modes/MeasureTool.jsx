@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Tooltip } from '../../Tooltip.jsx';
 import { Icon } from '../../Icon.jsx';
 import { MeasureMenu } from './MeasureMenu.jsx';
 import { CurveMenu } from './CurveMenu.jsx';
 import { buildDefaultArrows, newMeasureId } from './measureDefaults.js';
-import { fmtUnit, loadUnit, saveUnit } from './measureUnits.js';
+import { fmtUnit, loadUnit } from './measureUnits.js';
 
 /*
  * Режим Measure: стрелки размеров.
@@ -31,7 +32,7 @@ import { fmtUnit, loadUnit, saveUnit } from './measureUnits.js';
  *     Duplicate / Scale line / Remove.
  *     Scale line — пересчитать длину стрелки по красной: px на 1 cm = длина красной / её значение;
  *     длина = значение стрелки × px на 1 cm (направление и центр сохраняются).
- *   Внизу панель: Default Arrows (стрелки по габаритам продукта), CM / IN (единицы в подписях),
+ *   Внизу панель: Default Arrows (стрелки по габаритам продукта),
  *     чипы удаления (новые — слева), Remove all.
  *   Внизу (когда есть стрелки): удалить все стрелки одного типа [H] [W] [D] или Remove all.
  * Стрелки хранятся в edit.measures (координаты frame) — у каждой проекции свои.
@@ -206,11 +207,7 @@ export function MeasureTool({ ctx }) {
   const [menu, setMenu] = useState(null); // { id, x, y } — меню настроек стрелки (ПКМ)
   const [curve, setCurve] = useState(null); // { points: [{x,y}], menu: {x,y,cw,ch} | null } — кривая на ПКМ
   const cancelCurve = useCallback(() => setCurve(null), []);
-  const [unit, setUnitState] = useState(loadUnit); // единицы в подписях: cm | in (данные всегда в cm)
-  const setUnit = (u) => {
-    setUnitState(u);
-    saveUnit(u);
-  };
+  const unit = loadUnit(); // подписи — в cm (переключатель CM / IN убран)
   const closeMenu = useCallback(() => setMenu(null), []);
   const dimValue = (type) => {
     const t = MEASURE_TYPES[type];
@@ -638,13 +635,6 @@ export function MeasureTool({ ctx }) {
           <Icon name="ruler" size={15} />
           Default Arrows
         </button>
-        <div className="ms-units" role="radiogroup" aria-label="Units">
-          {['cm', 'in'].map((u) => (
-            <button key={u} type="button" role="radio" aria-checked={unit === u} className={unit === u ? 'on' : ''} onClick={() => setUnit(u)}>
-              {u.toUpperCase()}
-            </button>
-          ))}
-        </div>
 
         {hasMarks && (
           <>
@@ -675,16 +665,19 @@ export function MeasureTool({ ctx }) {
               );
             })}
             <span className="crop-sep" />
-            <button
-              type="button"
-              className="crop-btn crop-btn--danger"
-              onClick={() => {
-                onEdit({ measures: [], curves: [] });
-                setHover(null);
-              }}
-            >
-              Remove all
-            </button>
+            <Tooltip text="Remove all" hint="Удалить все стрелки и кривые на этой проекции">
+              <button
+                type="button"
+                className="crop-btn crop-btn--icon crop-btn--danger"
+                aria-label="Remove all arrows and curves"
+                onClick={() => {
+                  onEdit({ measures: [], curves: [] });
+                  setHover(null);
+                }}
+              >
+                <Icon name="trash" size={16} />
+              </button>
+            </Tooltip>
           </>
         )}
       </div>
