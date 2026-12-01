@@ -370,7 +370,7 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   // поворот / отражение: разметка пересчитывается вместе с продуктом (markupTransform.js, настройки — Lab)
   const applyEdit = (patch) => {
     if ('rot' in patch || 'fx' in patch || 'fy' in patch) {
-      patch = transformMarkup(nat, editRef.current, patch, { rotate: lab.markupRotate, arrows: lab.arrowRotate, flip: lab.markupFlip });
+      patch = transformMarkup(nat, editRef.current, patch, { rotate: lab.markupRotate, flip: lab.markupFlip });
     }
     onEdit(patch);
   };

@@ -1,24 +1,19 @@
 import { clampRect, rotatedFrame } from './cropMath.js';
 
 /*
- * Разметка (маска, стрелки, кривые, Room, точка Position, кроп) при повороте и отражении картинки.
+ * Разметка при повороте и отражении картинки: маска, Room, точка Position, кроп.
  * Картинка в кадре: p = C + R(rot) · S(fx, fy) · (q − центр картинки).
  * При смене rot / fx / fy точка разметки p переходит в p' = C' + A · (p − C), где
  *   A = R(rot') · S' · S · R(−rot)   (S обратна сама себе), C и C' — центры старого и нового кадра.
  * Так разметка остаётся на тех же пикселях продукта.
  *
- * Настройки (Lab):
- *   rotate: 'rotate' — при повороте разметка поворачивается вместе с продуктом; 'shift' — как раньше, только сдвиг с кадром.
- *   arrows (при rotate = 'rotate') — как ведут себя стрелки, которые стояли строго по вертикали / горизонтали:
- *     'axis'   — середина поворачивается с продуктом, а стрелка остаётся по оси (ближайшей), длина та же;
- *     'snap'   — честный поворот, но если наклон от оси ≤ 10°, стрелка выпрямляется;
- *     'rotate' — честный поворот, стрелка наклоняется вместе с продуктом.
- *     Наклонные стрелки, поставленные вручную, всегда поворачиваются честно.
- *   flip: 'mirror' — при отражении разметка (и кроп) отражается вместе с продуктом; 'off' — как раньше, не меняется.
+ * Стрелки и кривые Measure сюда не входят — как раньше: при повороте только сдвигаются с кадром, при отражении не меняются.
+ *   (Красная задаёт масштаб и может стоять как угодно, чёрные всё равно выравнивают руками — честный поворот им не помогает.)
+ * Рамка кропа при повороте только сдвигается (повёрнутый прямоугольник — не прямоугольник), при отражении — отражается.
  *
- * Для стрелок храним служебные поля, чтобы плавный поворот (много маленьких шагов) не накапливал ошибку:
- *   _dir — точный угол стрелки после всех поворотов, _axis — стояла ли она по оси, когда её ставили,
- *   _sig — её концы после нашего пересчёта (если концы другие — стрелку правили руками, начинаем заново).
+ * Настройки (Lab):
+ *   rotate: 'rotate' — при повороте разметка поворачивается вместе с продуктом; 'shift' — как раньше, только сдвиг с кадром;
+ *   flip:   'mirror' — при отражении разметка отражается вместе с продуктом; 'off' — как раньше, не меняется.
  */
 
 const R = (deg) => {
@@ -49,7 +44,7 @@ function shiftTransform(nat, from, to) {
   const fb = rotatedFrame(nat.w, nat.h, to.rot);
   const dx = (fb.w - fa.w) / 2;
   const dy = (fb.h - fa.h) / 2;
-  return { frame: fb, pt: (p) => ({ x: p.x + dx, y: p.y + dy }), vec: (v) => v, canvas: [1, 0, 0, 1, dx, dy], shiftOnly: true };
+  return { frame: fb, pt: (p) => ({ x: p.x + dx, y: p.y + dy }), vec: (v) => v, canvas: [1, 0, 0, 1, dx, dy] };
 }
 
 // произведение canvas-матриц: сначала m, потом t
@@ -62,38 +57,8 @@ const compose = (t, m) => [
   t[1] * m[4] + t[3] * m[5] + t[5],
 ];
 
-const angOf = (x, y) => (Math.atan2(y, x) * 180) / Math.PI;
-const snap90 = (a) => Math.round(a / 90) * 90;
-const isAxis = (a) => Math.abs(a - snap90(a)) < 0.5;
-const sigOf = (m) => `${m.x1},${m.y1},${m.x2},${m.y2}`;
-const SNAP_DEG = 10;
-
-function moveArrow(m, T, arrows) {
-  const dx = m.x2 - m.x1;
-  const dy = m.y2 - m.y1;
-  const len = Math.hypot(dx, dy);
-  const fresh = m._sig !== sigOf(m) || m._dir == null;
-  const dir0 = fresh ? angOf(dx, dy) : m._dir;
-  const axis = fresh ? isAxis(dir0) : m._axis;
-  const mid = T.pt({ x: (m.x1 + m.x2) / 2, y: (m.y1 + m.y2) / 2 });
-  const r0 = (dir0 * Math.PI) / 180;
-  const v = T.vec({ x: Math.cos(r0), y: Math.sin(r0) });
-  const dir1 = angOf(v.x, v.y);
-  let shown = dir1;
-  if (axis && !T.shiftOnly) {
-    if (arrows === 'axis') shown = snap90(dir1);
-    else if (arrows === 'snap' && Math.abs(dir1 - snap90(dir1)) <= SNAP_DEG) shown = snap90(dir1);
-  }
-  const r = (shown * Math.PI) / 180;
-  const hx = (Math.cos(r) * len) / 2;
-  const hy = (Math.sin(r) * len) / 2;
-  const out = { ...m, x1: mid.x - hx, y1: mid.y - hy, x2: mid.x + hx, y2: mid.y + hy, _dir: dir1, _axis: axis };
-  out._sig = sigOf(out);
-  return out;
-}
-
 // пересчитать поля разметки (кроме тех, что уже есть в patch) при переходе from → to
-function applyTransform(cur, patch, T, opts, { crop }) {
+function applyTransform(cur, patch, T, { crop, shift }) {
   const out = {};
   const pts = (list) => list.map(T.pt);
   if (crop && !('crop' in patch) && cur.crop) {
@@ -110,8 +75,15 @@ function applyTransform(cur, patch, T, opts, { crop }) {
     const y = Math.min(...ys);
     out.crop = clampRect({ x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }, T.frame.w, T.frame.h);
   }
-  if (!('measures' in patch) && cur.measures?.length) out.measures = cur.measures.map((m) => moveArrow(m, T, opts.arrows));
-  if (!('curves' in patch) && cur.curves?.length) out.curves = cur.curves.map((c) => ({ ...c, points: pts(c.points) }));
+  // стрелки и кривые Measure — только сдвиг с кадром (shift передаётся лишь при повороте)
+  if (shift && !('measures' in patch) && cur.measures?.length) {
+    out.measures = cur.measures.map((m) => {
+      const a = shift.pt({ x: m.x1, y: m.y1 });
+      const b = shift.pt({ x: m.x2, y: m.y2 });
+      return { ...m, x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+    });
+  }
+  if (shift && !('curves' in patch) && cur.curves?.length) out.curves = cur.curves.map((c) => ({ ...c, points: c.points.map(shift.pt) }));
   if (!('room' in patch) && cur.room?.length) out.room = cur.room.map((r) => ({ ...r, pts: pts(r.pts) }));
   if (!('pos' in patch) && cur.pos) out.pos = T.pt(cur.pos);
   if (!('mask' in patch) && cur.mask?.length) {
@@ -126,7 +98,7 @@ function applyTransform(cur, patch, T, opts, { crop }) {
 
 /*
  * patch с rot / fx / fy → patch, дополненный пересчитанной разметкой.
- * opts: { rotate: 'rotate'|'shift', arrows: 'axis'|'snap'|'rotate', flip: 'mirror'|'off' }.
+ * opts: { rotate: 'rotate'|'shift', flip: 'mirror'|'off' }.
  */
 export function transformMarkup(nat, cur, patch, opts) {
   if (!nat) return patch;
@@ -143,12 +115,12 @@ export function transformMarkup(nat, cur, patch, opts) {
   if (rotChanged) {
     const from = { rot: cur.rot, fx: cur.fx, fy: cur.fy };
     const to = { rot, fx: cur.fx, fy: cur.fy };
-    const T = opts.rotate === 'shift' ? shiftTransform(nat, from, to) : frameTransform(nat, from, to);
-    // кроп при повороте — только сдвиг (повёрнутый прямоугольник не прямоугольник)
-    const s = applyTransform(state, patch, T, opts, { crop: false });
+    const sh = shiftTransform(nat, from, to);
+    const T = opts.rotate === 'shift' ? sh : frameTransform(nat, from, to);
+    // кроп при повороте — только сдвиг (повёрнутый прямоугольник не прямоугольник); стрелки и кривые — тоже сдвиг
+    const s = applyTransform(state, patch, T, { crop: false, shift: sh });
     Object.assign(out, s._out);
     if (!('crop' in patch) && cur.crop) {
-      const sh = shiftTransform(nat, from, to);
       const c = cur.crop;
       const p = sh.pt({ x: c.x, y: c.y });
       out.crop = clampRect({ ...c, x: p.x, y: p.y }, sh.frame.w, sh.frame.h);
@@ -158,7 +130,7 @@ export function transformMarkup(nat, cur, patch, opts) {
   // 2) отражение (уже с новым углом)
   if (flipChanged && opts.flip === 'mirror') {
     const T = frameTransform(nat, { rot, fx: cur.fx, fy: cur.fy }, { rot, fx, fy });
-    const s = applyTransform(state, patch, T, opts, { crop: true });
+    const s = applyTransform(state, patch, T, { crop: true, shift: null });
     Object.assign(out, s._out);
   }
   return { ...out, ...patch };
