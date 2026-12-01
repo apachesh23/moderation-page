@@ -28,8 +28,10 @@ function Disclosure({ title, children }) {
 const PUBLISHED = [{ id: 'True', label: 'True' }, { id: 'False', label: 'False' }];
 
 /*
- * Раскладка повторяет оригинал на сетке из 10 колонок:
- *   ряд 1:   Retailer | Brand | Category | Notes | Комментарий для БП   (по 2 колонки)
+ * Раскладка повторяет оригинал на сетке из 5 колонок разной ширины (--ph-cols, app.css):
+ *   ряд 1:   Retailer | Brand | Category | Notes | Комментарий для БП
+ *   Retailer / Status / Tags и Brand / External Id / Published — поуже (значения короткие),
+ *   Category / Name / Weight — пошире; таблица размеров — под Notes и Комментарием для БП.
  *   ряды 2-4 слева (1-6), по тем же границам колонок, что ряд 1:
  *     Comments (4 колонки) + Комментарии (2) / Status · External Id · Name (+ parsed под ним) / Tags · Published · Weight
  *   ряды 2-4 справа (7-10): таблица размеров
@@ -104,10 +106,10 @@ export function ProductHeader() {
 
       <div className="ph-grid">
         {/* ряд 1 */}
-        <PickerField className="span-2" label="Retailer" items={RETAILERS} value={f.retailer} onChange={upd('retailer')} search />
-        <TextField className="span-2" label="Brand" value={f.brand} onChange={upd('brand')} />
+        <PickerField label="Retailer" items={RETAILERS} value={f.retailer} onChange={upd('retailer')} search />
+        <TextField label="Brand" value={f.brand} onChange={upd('brand')} />
         <PickerField
-          className="span-2"
+         
           label="Category"
           items={getCategories(true)}
           value={f.category}
@@ -116,9 +118,9 @@ export function ProductHeader() {
           search="auto"
           searchThreshold={12}
         />
-        <TextField className="span-2" label="Notes" value={f.notes} onChange={upd('notes')} />
+        <TextField label="Notes" value={f.notes} onChange={upd('notes')} />
         <PickerField
-          className="span-2"
+         
           label="Комментарий для БП"
           placeholder="-- Комментарий для БП --"
           items={BP_COMMENTS}

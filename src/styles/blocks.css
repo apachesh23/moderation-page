@@ -241,18 +241,18 @@
 .btn.is-on { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
 
 /* ---------- плавающая панель товара под навбаром (StickyProductBar) ---------- */
-/* сетка как у шапки (.ph-grid, 10 колонок); отступ = padding + рамка карточки, чтобы колонки совпадали */
+/* сетка как у шапки (.ph-grid, --ph-cols); отступ = padding + рамка карточки, чтобы колонки совпадали */
 .psb { position: fixed; top: 52px; left: 0; right: 0; z-index: 45; cursor: pointer; background: var(--surface); border-bottom: 1px solid var(--border-strong); box-shadow: 0 10px 28px rgba(15,23,42,.18), 0 3px 8px rgba(15,23,42,.10); transform: translateY(calc(-100% - 60px)); transition: transform .18s ease; }
 .psb.is-shown { transform: none; }
 /* наведение на пустое место за контейнером: лёгкая подсветка панели и кнопки ↑ — клик прокрутит к шапке */
 .psb { transition: transform .18s ease, background-color .12s; }
 .psb.is-hot { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
 .psb.is-hot .psb-top { border-color: var(--accent); color: var(--accent); }
-.psb-inner { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--gap); align-items: center; padding: 8px calc(var(--card-pad) + 1px); }
+.psb-inner { display: grid; grid-template-columns: var(--ph-cols); gap: var(--gap); align-items: center; padding: 8px calc(var(--card-pad) + 1px); }
 /* слева: ряд полей (по 2 колонки) и ряд Tags / Published */
 .psb-inner { cursor: default; }
 /* первая колонка — по ширине ряда Tags · Published, Status растягивается до конца Published */
-.psb-left { grid-column: 1 / 7; display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-content: center; min-width: 0; }
+.psb-left { grid-column: 1 / 4; display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-content: center; min-width: 0; }
 .psb-cell { min-width: 0; }
 .psb-cell .picker { width: 100%; }
 .psb-meta { grid-column: 1; display: flex; align-items: center; gap: 8px; min-height: var(--control-h); }
@@ -264,7 +264,7 @@
 .psb-top { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-2); cursor: pointer; }
 .psb-top:hover { background: var(--bg); color: var(--text); }
 /* справа: таблица размеров, как в шапке */
-.psb-dims { grid-column: 7 / 11; min-width: 0; }
+.psb-dims { grid-column: 4 / 6; min-width: 0; }
 .dims--compact { padding: 6px 10px; }
 .dims--compact .dims-grid { gap: 4px 6px; }
 .dims--compact .control { height: 26px; }
