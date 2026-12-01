@@ -30,7 +30,8 @@ import { fmtUnit, loadUnit } from './measureUnits.js';
  *   ПКМ по стрелке — меню: тип (W/H/D/Fixed/Custom Size/Position/AR Position), Scaling measure
  *     (красная, одна на сцене), значение (это размер товара из блока размеров — правка меняет таблицу),
  *     Duplicate / Scale line / Remove.
- *   Ctrl + тянуть стрелку — тянется её копия (оригинал остаётся на месте); копия красной — чёрная.
+ *   Ctrl + тянуть стрелку — тянется её копия (оригинал остаётся на месте); Ctrl можно нажать и во время
+ *   перетаскивания — решает Ctrl в момент отпускания. Копия красной — чёрная.
  *     Scale line — пересчитать длину стрелки по красной: px на 1 cm = длина красной / её значение;
  *     длина = значение стрелки × px на 1 cm (направление и центр сохраняются).
  *   Внизу панель: Default Arrows (стрелки по габаритам продукта),
@@ -414,25 +415,25 @@ export function MeasureTool({ ctx }) {
       return;
     }
 
-    // двигать активную стрелку целиком; с Ctrl — тянется копия, оригинал остаётся на месте
+    // двигать активную стрелку целиком; с Ctrl — тянется копия, а оригинал остаётся на месте.
+    // Ctrl можно нажать и отпустить прямо во время перетаскивания: что будет — решается по Ctrl в момент отпускания
+    // (как Alt в Photoshop). Копия красной — чёрная. Всё перетаскивание — один шаг истории (Ctrl+Z).
     if (hit) {
-      const m0 = measures.find((m) => m.id === hit.id);
-      // копия появляется с первым движением (Ctrl + клик без движения ничего не создаёт); копия красной — чёрная.
-      // Создание копии и её перенос — одно перетаскивание, значит один шаг истории (Ctrl+Z)
-      const copy = e.ctrlKey || e.metaKey ? { ...m0, id: newId(), scaling: false } : null;
-      const targetId = copy ? copy.id : hit.id;
-      if (copy) setMenu(null);
+      const base = measures; // стрелки на момент начала перетаскивания
+      const m0 = base.find((m) => m.id === hit.id);
+      const copyId = newId();
       const cx = (m0.x1 + m0.x2) / 2;
       const cy = (m0.y1 + m0.y2) / 2;
       let lockAxis = null; // 'x' | 'y' — текущая ось при Shift
-      ctx.startDrag(
-        (ev) => {
-        const p = ctx.toImg(ev);
-        let mx = p.x - p0.x;
-        let my = p.y - p0.y;
+      let last = { x: p0.x, y: p0.y, shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, moved: false };
+      let menuClosed = false;
+
+      const render = () => {
+        let mx = last.x - p0.x;
+        let my = last.y - p0.y;
         // Shift — двигать только по одной оси. Ось выбирается с «гистерезисом»:
         // до ~6px стрелка стоит на месте, дальше ось меняется, только если другая ось заметно (×1.5) перевешивает
-        if (ev.shiftKey) {
+        if (last.shift) {
           const ax = Math.abs(mx);
           const ay = Math.abs(my);
           if (Math.max(ax, ay) < 6 * inv) lockAxis = null;
@@ -449,11 +450,32 @@ export function MeasureTool({ ctx }) {
         }
         const dx = Math.max(zone.x - Math.min(m0.x1, m0.x2), Math.min(zone.x + zone.w - Math.max(m0.x1, m0.x2), mx));
         const dy = Math.max(zone.y - Math.min(m0.y1, m0.y2), Math.min(zone.y + zone.h - Math.max(m0.y1, m0.y2), my));
-        const cur = ctx.editRef.current.measures;
-        const list = copy && !cur.some((m) => m.id === targetId) ? [...cur, copy] : cur;
-        setMeasures(list.map((m) => (m.id === targetId ? { ...m, x1: m0.x1 + dx, y1: m0.y1 + dy, x2: m0.x2 + dx, y2: m0.y2 + dy } : m)));
+        const moved = { x1: m0.x1 + dx, y1: m0.y1 + dy, x2: m0.x2 + dx, y2: m0.y2 + dy };
+        if (last.ctrl && last.moved) {
+          // копия: оригинал на исходном месте, копия едет
+          if (!menuClosed) (menuClosed = true), setMenu(null);
+          setMeasures([...base, { ...m0, ...moved, id: copyId, scaling: false }]);
+        } else {
+          setMeasures(base.map((m) => (m.id === hit.id ? { ...m, ...moved } : m)));
+        }
+      };
+      // Ctrl нажали / отпустили, не двигая мышь, — пересчитать сразу
+      const onKey = (ev) => {
+        if (ev.key !== 'Control' && ev.key !== 'Meta' && ev.key !== 'Shift') return;
+        last = { ...last, ctrl: ev.ctrlKey || ev.metaKey, shift: ev.shiftKey };
+        if (last.moved) render();
+      };
+      window.addEventListener('keydown', onKey);
+      window.addEventListener('keyup', onKey);
+      ctx.startDrag(
+        (ev) => {
+          const p = ctx.toImg(ev);
+          last = { x: p.x, y: p.y, shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey, moved: true };
+          render();
         },
         () => {
+          window.removeEventListener('keydown', onKey);
+          window.removeEventListener('keyup', onKey);
           setAxes(null);
           endDrag();
         },
