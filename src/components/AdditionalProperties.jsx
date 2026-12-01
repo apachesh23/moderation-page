@@ -1,8 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Help, Checkbox, TagInput } from './Controls.jsx';
 import { Picker } from './Picker.jsx';
-import { CopyProduct } from './CopyProduct.jsx';
-import { useLab } from '../lab/LabContext.jsx';
 
 /*
  * Additional Properties: перенос макета из userscript «Admin CompareBag — Additional Properties redesign 6.0.0».
@@ -62,7 +60,6 @@ function Field({ label, help, changed, children, labelFor, labelId, prefix }) {
 }
 
 export function AdditionalProperties({ open, onClose, toggleRef }) {
-  const { lab } = useLab();
   const [v, setV] = useState(DEFAULTS);
   const set = (k) => (val) => setV((p) => ({ ...p, [k]: val }));
   const changed = (k) => JSON.stringify(v[k]) !== JSON.stringify(DEFAULTS[k]);
@@ -221,11 +218,6 @@ export function AdditionalProperties({ open, onClose, toggleRef }) {
           </div>
         </div>
         <button type="button" className="btn btn--primary ap-edit">Edit Attributes</button>
-        {lab.copyPlacement === 'additional' && (
-          <div className="ap-admin">
-            <CopyProduct />
-          </div>
-        )}
       </div>
     </div>
   );

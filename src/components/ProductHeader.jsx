@@ -61,8 +61,6 @@ export function ProductHeader() {
   const apBtnRef = useRef(null);
   const closeAp = useCallback(() => setApOpen(false), []);
 
-  const categorySearch = { auto: 'auto', always: true, never: false }[lab.categorySearch];
-
   return (
     <section className="card product-header" aria-label="Product">
       <div className="ph-toolbar">
@@ -88,7 +86,7 @@ export function ProductHeader() {
           Additional Properties
           <Icon name="chevronDown" size={14} strokeWidth={2.2} className={apOpen ? 'rot' : ''} />
         </button>
-        {lab.copyPlacement === 'menu' && <CopyMenu />}
+        <CopyMenu />
       </div>
 
       <div className="ap-anchor">
@@ -104,11 +102,11 @@ export function ProductHeader() {
         <PickerField
           className="span-2"
           label="Category"
-          items={getCategories(lab.bigCategoryList)}
+          items={getCategories(true)}
           value={f.category}
           onChange={upd('category')}
           tree
-          search={categorySearch}
+          search="auto"
           searchThreshold={12}
         />
         <TextField className="span-2" label="Notes" value={f.notes} onChange={upd('notes')} />

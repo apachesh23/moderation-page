@@ -30,7 +30,7 @@ export default function App() {
   };
 
   return (
-    <div className={`app ${lab.savePlacement !== 'card' ? 'has-savebar' : ''}`} style={style}>
+    <div className="app has-savebar" style={style}>
       <Navbar />
       {/* ошибки страницы: публикует редактор, показывают плавающая панель Save и блок Actions */}
       <PageUiProvider>

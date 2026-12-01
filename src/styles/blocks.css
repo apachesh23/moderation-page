@@ -105,7 +105,6 @@
   padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
   box-shadow: 0 12px 32px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06); animation: pk-in .12s ease-out;
 }
-.ap-admin { padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
 
 .cp { display: flex; flex-direction: column; gap: 10px; }
 .cp-title { display: flex; align-items: center; justify-content: space-between; }
