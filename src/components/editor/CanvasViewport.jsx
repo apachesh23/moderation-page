@@ -444,6 +444,13 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // направляющие хранятся от центра картинки: при повороте рамка кадра растёт во все стороны, а центр стоит на месте —
+  // так линии остаются на своих местах на экране, а не плывут вместе с краем рамки
+  const gc = frame ? { x: frame.w / 2, y: frame.h / 2 } : { x: 0, y: 0 };
+  const guidesRel = guidesBySrc[src] ?? { h: [], v: [] };
+  const guides = { h: guidesRel.h.map((y) => gc.y + y), v: guidesRel.v.map((x) => gc.x + x) };
+  const setGuidesAbs = (g) => setGuidesBySrc((m) => ({ ...m, [src]: { h: g.h.map((y) => y - gc.y), v: g.v.map((x) => x - gc.x) } }));
+
   const toolCtx = {
     view,
     viewRef,
@@ -471,7 +478,7 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       return { x: (e.clientX - r.left - v.x) / v.z, y: (e.clientY - r.top - v.y) / v.z };
     },
     // направляющие (px кадра): инструменты режимов примагничиваются к ним; скрытые — не мешают
-    guides: showGuides ? guidesBySrc[src] ?? { h: [], v: [] } : { h: [], v: [] },
+    guides: showGuides ? guides : { h: [], v: [] },
     startDrag: (onMove, onUp) => {
       gestureRef.current = 'pending'; // всё, что поменяется до отпускания, — один шаг истории
       const up = (ev) => {
@@ -487,7 +494,6 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   const Tool = side && frame ? MODE_TOOLS[mode] : null;
   // пунктир: границы кропа, если он задан (видно, плотно ли обрезан продукт), иначе — габарит предмета
   const outline = edit.crop ?? bounds;
-  const guides = guidesBySrc[src] ?? { h: [], v: [] };
   // магнит направляющих: края продукта, кропа, картинки и её центр
   const guideSnaps = useMemo(() => {
     if (!frame) return { xs: [], ys: [] };
@@ -649,7 +655,7 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
 
       {/* подпись проекции — левый нижний угол; сверху по центру — полный экран */}
       {side && frame && showGuides && (
-        <Guides guides={guides} onChange={(g) => setGuidesBySrc((m) => ({ ...m, [src]: g }))} view={view} canvasRect={() => ref.current.getBoundingClientRect()} snaps={guideSnaps} />
+        <Guides guides={guides} onChange={setGuidesAbs} view={view} canvasRect={() => ref.current.getBoundingClientRect()} snaps={guideSnaps} />
       )}
 
       <span className="ed-canvas-cap">{caption}</span>
