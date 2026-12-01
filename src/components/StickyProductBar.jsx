@@ -6,6 +6,7 @@ import { RETAILERS, STATUSES, getCategories } from '../data/mock.js';
 import { useDims } from '../data/DimsContext.jsx';
 import { useLab } from '../lab/LabContext.jsx';
 import { DimensionsTable } from './DimensionsTable.jsx';
+import { TagButton } from './TagPicker.jsx';
 
 /*
  * Плавающая панель под навбаром: появляется, когда верхний блок товара (ProductHeader) ушёл за экран.
@@ -14,11 +15,11 @@ import { DimensionsTable } from './DimensionsTable.jsx';
  *   справа (7–10) — таблица размеров как в шапке (без строки parsed), компактная.
  * Поля и размеры — те же, что в шапке (общее состояние ProductHeader и DimsContext): правка здесь сразу видна в шапке.
  * К шапке: клик по пустому месту панели за пределами контейнера; если по бокам есть место — там же кнопка ↑.
- *   anchorRef — ref на блок шапки; f / upd — состояние полей шапки; tags — теги товара.
+ *   anchorRef — ref на блок шапки; f / upd — состояние полей шапки (в т.ч. тег).
  */
 const NAVBAR_H = 52;
 
-export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
+export function StickyProductBar({ anchorRef, f, upd, published }) {
   const [shown, setShown] = useState(false);
   const id = useId();
   const { lab } = useLab();
@@ -89,17 +90,11 @@ export function StickyProductBar({ anchorRef, f, upd, tags, published }) {
             </div>
 
             <div className="psb-meta">
-              <span className="psb-label">Tags</span>
+              <span className="psb-label" id={`${id}-t`}>
+                Tags
+              </span>
               <span className="psb-tags">
-                {tags.length ? (
-                  tags.map((t) => (
-                    <span key={t} className="tag">
-                      {t}
-                    </span>
-                  ))
-                ) : (
-                  <span className="psb-empty">—</span>
-                )}
+                <TagButton labelId={`${id}-t`} value={f.tag} onChange={upd('tag')} />
               </span>
               <span className="psb-label" id={`${id}-p`}>
                 Published

@@ -6,6 +6,7 @@ import { TextField, PickerField } from './Field.jsx';
 import { Picker } from './Picker.jsx';
 import { DimensionsTable } from './DimensionsTable.jsx';
 import { StickyProductBar } from './StickyProductBar.jsx';
+import { TagButton } from './TagPicker.jsx';
 import { useLab } from '../lab/LabContext.jsx';
 import { useProduct } from '../data/useProduct.js';
 import { useDims } from '../data/DimsContext.jsx';
@@ -50,6 +51,7 @@ export function ProductHeader() {
     externalId: product.externalId,
     name: PARSED_NAME,
     published: 'True',
+    tag: product.tags?.[0] ?? '', // один тег (в оригинале чекбоксы, но выбрать можно только один)
     weight: '0',
   });
   const upd = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
@@ -66,7 +68,7 @@ export function ProductHeader() {
   return (
     <section ref={headerRef} className="card product-header" aria-label="Product">
       {/* плавающая панель под навбаром, когда этот блок ушёл за экран: Retailer, Category, Tags, Published */}
-      <StickyProductBar anchorRef={headerRef} f={f} upd={upd} tags={product.tags} published={PUBLISHED} />
+      <StickyProductBar anchorRef={headerRef} f={f} upd={upd} published={PUBLISHED} />
       <div className="ph-toolbar">
         <a href="#" className="btn">
           <Icon name="arrowLeft" size={14} strokeWidth={2} />
@@ -160,14 +162,9 @@ export function ProductHeader() {
           <div className="ph-row ph-row--3 ph-meta-row">
           <div className="ph-meta">
             <div className="ph-meta-item">
-              <span className="ph-meta-label">Tags</span>
-              {product.tags.map((t) => (
-                <span key={t} className="tag">{t}</span>
-              ))}
-              <button type="button" className="btn btn--ghost btn--xs">
-                <Icon name="pencil" size={12} />
-                Edit
-              </button>
+              <span className="ph-meta-label" id="tags-label">Tags</span>
+              {/* клик по тегу — окно выбора (кнопки Edit больше нет) */}
+              <TagButton labelId="tags-label" value={f.tag} onChange={upd('tag')} />
             </div>
             <div className="ph-meta-item">
               <span className="ph-meta-label" id="published-label">Published</span>
