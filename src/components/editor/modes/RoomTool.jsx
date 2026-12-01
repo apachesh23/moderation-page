@@ -7,8 +7,11 @@ import { Tooltip } from '../../Tooltip.jsx';
 
 /*
  * Режим Room: зелёный четырёхугольник (область продукта для примерки в комнате) — на проекции только один.
- *   Предустановки формы: Rectangle или Rhombus — по центру продукта, в половину его габарита.
- *   Rectangle — вытянутый по горизонтали; выбор другой формы пересоздаёт область в этой форме
+ *   Предустановки формы:
+ *     Rectangle — если есть горизонтальная стрелка Size 0 (Measure): верхние углы в её концах, нижние — ровно вниз
+ *       до нижнего края габарита продукта; без Size 0 — горизонтальный (~2.5 : 1) по центру продукта;
+ *     Rhombus — по габариту продукта (вершины — середины его сторон).
+ *   Выбор другой формы пересоздаёт область в этой форме
  *   (повторный клик по текущей форме ничего не делает — правки углов не теряются).
  *   Хэндлы (красные круги) — тянуть каждый угол произвольно;
  *     Shift — выравнивание угла по другим углам: x и/или y встаёт ровно как у ближайшего угла (если рядом), с направляющей;
@@ -79,29 +82,44 @@ export function RoomTool({ ctx }) {
     return null;
   };
 
+  // горизонтальная стрелка Size 0 (Measure), если есть — от неё строится прямоугольник
+  const size0 = (edit.measures ?? []).find((m) => m.type === 'S' && Math.abs(m.x2 - m.x1) >= Math.abs(m.y2 - m.y1));
+
   const add = (shape) => {
     if (rooms[0]?.shape === shape) return;
+    // габарит продукта: кроп, иначе непустые пиксели, иначе вся картинка
     const a = edit.crop ?? bounds ?? { x: 0, y: 0, w: frame.w, h: frame.h };
-    // прямоугольник — горизонтальный (~2.5 : 1), ромб — в половину габарита
-    const w = shape === 'rhombus' ? a.w / 2 : a.w * 0.6;
-    const h = shape === 'rhombus' ? a.h / 2 : Math.min(a.h * 0.5, w / 2.5);
-    const x = a.x + (a.w - w) / 2;
-    const y = a.y + (a.h - h) / 2;
-    const pts =
-      shape === 'rhombus'
-        ? [
-            { x: x + w / 2, y },
-            { x: x + w, y: y + h / 2 },
-            { x: x + w / 2, y: y + h },
-            { x, y: y + h / 2 },
-          ]
-        : [
-            { x, y },
-            { x: x + w, y },
-            { x: x + w, y: y + h },
-            { x, y: y + h },
-          ];
+    let pts;
+    if (shape === 'rhombus') {
+      // ромб по габариту продукта: вершины — середины сторон габарита
+      pts = [
+        { x: a.x + a.w / 2, y: a.y },
+        { x: a.x + a.w, y: a.y + a.h / 2 },
+        { x: a.x + a.w / 2, y: a.y + a.h },
+        { x: a.x, y: a.y + a.h / 2 },
+      ];
+    } else if (size0) {
+      // от Size 0: верхние углы — концы стрелки, нижние — ровно вниз до нижнего края габарита продукта
+      const [l, r] = size0.x1 <= size0.x2 ? [{ x: size0.x1, y: size0.y1 }, { x: size0.x2, y: size0.y2 }] : [{ x: size0.x2, y: size0.y2 }, { x: size0.x1, y: size0.y1 }];
+      // первый край ниже стрелки: низ габарита продукта, а если стрелка уже ниже него — низ картинки
+      const lowest = Math.max(l.y, r.y);
+      const yb = lowest < a.y + a.h - 1 ? a.y + a.h : frame.h;
+      pts = [l, r, { x: r.x, y: yb }, { x: l.x, y: yb }];
+    } else {
+      // без Size 0 — горизонтальный прямоугольник (~2.5 : 1) по центру продукта
+      const w = a.w * 0.6;
+      const h = Math.min(a.h * 0.5, w / 2.5);
+      const x = a.x + (a.w - w) / 2;
+      const y = a.y + (a.h - h) / 2;
+      pts = [
+        { x, y },
+        { x: x + w, y },
+        { x: x + w, y: y + h },
+        { x, y: y + h },
+      ];
+    }
     setRooms([{ id: newMeasureId(), shape, pts }]);
+    if (shape === 'rect') ctx.notify?.(size0 ? 'Rectangle: от стрелки Size 0 вниз до края продукта' : 'Rectangle: по центру продукта (стрелки Size 0 нет)');
   };
 
   const onMouseDown = (e) => {
@@ -247,7 +265,19 @@ export function RoomTool({ ctx }) {
           ['rect', 'Rectangle', 'shapeRect'],
           ['rhombus', 'Rhombus', 'shapeRhombus'],
         ].map(([id, label, icon]) => (
-          <Tooltip key={id} text={label} hint={rooms.length && rooms[0].shape !== id ? `Пересоздать область в форме ${label}` : rooms.length ? 'Область уже этой формы' : 'Добавить область по центру продукта'}>
+          <Tooltip
+            key={id}
+            text={label}
+            hint={
+              rooms.length && rooms[0].shape === id
+                ? 'Область уже этой формы'
+                : id === 'rhombus'
+                  ? 'Ромб по габариту продукта'
+                  : size0
+                    ? 'От стрелки Size 0 вниз до края продукта'
+                    : 'По центру продукта (стрелки Size 0 нет)'
+            }
+          >
             <button
               type="button"
               className={`crop-btn ${rooms[0]?.shape === id ? 'is-on' : ''}`}
