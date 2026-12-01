@@ -238,3 +238,21 @@
 .wdg-foot { display: flex; justify-content: flex-end; padding: 10px 12px; border-top: 1px solid #ececec; background: #fafafa; }
 /* кнопка-переключатель в нажатом состоянии (например, Widget открыт) */
 .btn.is-on { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+
+/* ---------- плавающая панель товара под навбаром (StickyProductBar) ---------- */
+.psb { position: fixed; top: 52px; left: 0; right: 0; z-index: 45; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 6px 16px rgba(15,23,42,.08); transform: translateY(calc(-100% - 60px)); transition: transform .18s ease; }
+.psb.is-shown { transform: none; }
+.psb-inner { display: flex; align-items: center; gap: 16px; height: 52px; }
+.psb-id { flex: 1 1 200px; min-width: 0; display: grid; line-height: 1.25; }
+.psb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.psb-sku { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.psb-field { flex: none; display: flex; align-items: center; gap: 8px; }
+.psb-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.psb-field--retailer .picker { width: 170px; }
+.psb-field--category .picker { width: 230px; }
+.psb-field--published .picker { width: 92px; }
+.psb-tags { display: flex; gap: 4px; }
+.psb-empty { color: var(--text-muted); }
+.psb-top { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-2); cursor: pointer; }
+.psb-top:hover { background: var(--bg); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .psb { transition: none; } }

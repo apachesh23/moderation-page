@@ -5,6 +5,7 @@ import { CopyMenu } from './CopyMenu.jsx';
 import { TextField, PickerField } from './Field.jsx';
 import { Picker } from './Picker.jsx';
 import { DimensionsTable } from './DimensionsTable.jsx';
+import { StickyProductBar } from './StickyProductBar.jsx';
 import { useLab } from '../lab/LabContext.jsx';
 import { useProduct } from '../data/useProduct.js';
 import { useDims } from '../data/DimsContext.jsx';
@@ -59,10 +60,13 @@ export function ProductHeader() {
   const [sameName, setSameName] = useState(false);
   const [apOpen, setApOpen] = useState(false);
   const apBtnRef = useRef(null);
+  const headerRef = useRef(null);
   const closeAp = useCallback(() => setApOpen(false), []);
 
   return (
-    <section className="card product-header" aria-label="Product">
+    <section ref={headerRef} className="card product-header" aria-label="Product">
+      {/* плавающая панель под навбаром, когда этот блок ушёл за экран: Retailer, Category, Tags, Published */}
+      <StickyProductBar anchorRef={headerRef} f={f} upd={upd} tags={product.tags} published={PUBLISHED} />
       <div className="ph-toolbar">
         <a href="#" className="btn">
           <Icon name="arrowLeft" size={14} strokeWidth={2} />
