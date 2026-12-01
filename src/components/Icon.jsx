@@ -102,6 +102,8 @@ const PATHS = {
   fit: <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />,
   shapeRect: <rect x="4" y="7" width="16" height="10" rx="1" />,
   shapeRhombus: <path d="M12 4l8 8-8 8-8-8z" />,
+  polygon: <path d="M5 8l7-4 7 6-2 9H7z" />,
+  bucket: <path d="M11 3.5l8 8-7 7a1.4 1.4 0 0 1-2 0l-6-6a1.4 1.4 0 0 1 0-2zM4.5 11.5h14M20 15.5s1.8 2.2 1.8 3.4a1.8 1.8 0 0 1-3.6 0c0-1.2 1.8-3.4 1.8-3.4z" />,
   image: (
     <>
       <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
