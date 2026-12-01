@@ -30,6 +30,7 @@ import { fmtUnit, loadUnit } from './measureUnits.js';
  *   ПКМ по стрелке — меню: тип (W/H/D/Fixed/Custom Size/Position/AR Position), Scaling measure
  *     (красная, одна на сцене), значение (это размер товара из блока размеров — правка меняет таблицу),
  *     Duplicate / Scale line / Remove.
+ *   Ctrl + тянуть стрелку — тянется её копия (оригинал остаётся на месте); копия красной — чёрная.
  *     Scale line — пересчитать длину стрелки по красной: px на 1 cm = длина красной / её значение;
  *     длина = значение стрелки × px на 1 cm (направление и центр сохраняются).
  *   Внизу панель: Default Arrows (стрелки по габаритам продукта),
@@ -413,9 +414,14 @@ export function MeasureTool({ ctx }) {
       return;
     }
 
-    // двигать активную стрелку целиком
+    // двигать активную стрелку целиком; с Ctrl — тянется копия, оригинал остаётся на месте
     if (hit) {
       const m0 = measures.find((m) => m.id === hit.id);
+      // копия появляется с первым движением (Ctrl + клик без движения ничего не создаёт); копия красной — чёрная.
+      // Создание копии и её перенос — одно перетаскивание, значит один шаг истории (Ctrl+Z)
+      const copy = e.ctrlKey || e.metaKey ? { ...m0, id: newId(), scaling: false } : null;
+      const targetId = copy ? copy.id : hit.id;
+      if (copy) setMenu(null);
       const cx = (m0.x1 + m0.x2) / 2;
       const cy = (m0.y1 + m0.y2) / 2;
       let lockAxis = null; // 'x' | 'y' — текущая ось при Shift
@@ -443,7 +449,9 @@ export function MeasureTool({ ctx }) {
         }
         const dx = Math.max(zone.x - Math.min(m0.x1, m0.x2), Math.min(zone.x + zone.w - Math.max(m0.x1, m0.x2), mx));
         const dy = Math.max(zone.y - Math.min(m0.y1, m0.y2), Math.min(zone.y + zone.h - Math.max(m0.y1, m0.y2), my));
-        setMeasures(ctx.editRef.current.measures.map((m) => (m.id === hit.id ? { ...m, x1: m0.x1 + dx, y1: m0.y1 + dy, x2: m0.x2 + dx, y2: m0.y2 + dy } : m)));
+        const cur = ctx.editRef.current.measures;
+        const list = copy && !cur.some((m) => m.id === targetId) ? [...cur, copy] : cur;
+        setMeasures(list.map((m) => (m.id === targetId ? { ...m, x1: m0.x1 + dx, y1: m0.y1 + dy, x2: m0.x2 + dx, y2: m0.y2 + dy } : m)));
         },
         () => {
           setAxes(null);
