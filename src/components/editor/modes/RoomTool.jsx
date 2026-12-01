@@ -4,12 +4,13 @@ import { MeasuresView } from './MeasureTool.jsx';
 import { newMeasureId } from './measureDefaults.js';
 import { useMeasuresToggle } from './useMeasuresToggle.js';
 import { Tooltip } from '../../Tooltip.jsx';
+import { firstOpaqueBelow, frameAlpha } from '../cropMath.js';
 
 /*
  * Режим Room: зелёный четырёхугольник (область продукта для примерки в комнате) — на проекции только один.
  *   Предустановки формы:
  *     Rectangle — если есть горизонтальная стрелка Size 0 (Measure): верхние углы в её концах, нижние — ровно вниз
- *       до нижнего края габарита продукта; без Size 0 — горизонтальный (~2.5 : 1) по центру продукта;
+ *       до первого непрозрачного пикселя продукта под ними (например, до цепочки браслета); без Size 0 — горизонтальный (~2.5 : 1) по центру продукта;
  *     Rhombus — по габариту продукта (вершины — середины его сторон).
  *   Выбор другой формы пересоздаёт область в этой форме
  *   (повторный клик по текущей форме ничего не делает — правки углов не теряются).
@@ -85,7 +86,7 @@ export function RoomTool({ ctx }) {
   // горизонтальная стрелка Size 0 (Measure), если есть — от неё строится прямоугольник
   const size0 = (edit.measures ?? []).find((m) => m.type === 'S' && Math.abs(m.x2 - m.x1) >= Math.abs(m.y2 - m.y1));
 
-  const add = (shape) => {
+  const add = async (shape) => {
     if (rooms[0]?.shape === shape) return;
     // габарит продукта: кроп, иначе непустые пиксели, иначе вся картинка
     const a = edit.crop ?? bounds ?? { x: 0, y: 0, w: frame.w, h: frame.h };
@@ -101,10 +102,20 @@ export function RoomTool({ ctx }) {
     } else if (size0) {
       // от Size 0: верхние углы — концы стрелки, нижние — ровно вниз до нижнего края габарита продукта
       const [l, r] = size0.x1 <= size0.x2 ? [{ x: size0.x1, y: size0.y1 }, { x: size0.x2, y: size0.y2 }] : [{ x: size0.x2, y: size0.y2 }, { x: size0.x1, y: size0.y1 }];
-      // первый край ниже стрелки: низ габарита продукта, а если стрелка уже ниже него — низ картинки
+      // от каждого конца стрелки — ровно вниз до первого непрозрачного пикселя продукта (например, до цепочки);
+      // не нашли (или картинку не прочитать) — до нижнего края габарита продукта / картинки
       const lowest = Math.max(l.y, r.y);
-      const yb = lowest < a.y + a.h - 1 ? a.y + a.h : frame.h;
-      pts = [l, r, { x: r.x, y: yb }, { x: l.x, y: yb }];
+      const fallback = lowest < a.y + a.h - 1 ? a.y + a.h : frame.h;
+      let yl = fallback;
+      let yr = fallback;
+      try {
+        const al = await frameAlpha(ctx.src, edit, frame);
+        yl = firstOpaqueBelow(al, l.x, l.y, fallback);
+        yr = firstOpaqueBelow(al, r.x, r.y, fallback);
+      } catch {
+        /* картинку не прочитать — до края габарита */
+      }
+      pts = [l, r, { x: r.x, y: yr }, { x: l.x, y: yl }];
     } else {
       // без Size 0 — горизонтальный прямоугольник (~2.5 : 1) по центру продукта
       const w = a.w * 0.6;
@@ -119,7 +130,7 @@ export function RoomTool({ ctx }) {
       ];
     }
     setRooms([{ id: newMeasureId(), shape, pts }]);
-    if (shape === 'rect') ctx.notify?.(size0 ? 'Rectangle: от стрелки Size 0 вниз до края продукта' : 'Rectangle: по центру продукта (стрелки Size 0 нет)');
+    if (shape === 'rect') ctx.notify?.(size0 ? 'Rectangle: от стрелки Size 0 вниз до продукта' : 'Rectangle: по центру продукта (стрелки Size 0 нет)');
   };
 
   const onMouseDown = (e) => {
@@ -274,7 +285,7 @@ export function RoomTool({ ctx }) {
                 : id === 'rhombus'
                   ? 'Ромб по габариту продукта'
                   : size0
-                    ? 'От стрелки Size 0 вниз до края продукта'
+                    ? 'От стрелки Size 0 вниз до первого пикселя продукта'
                     : 'По центру продукта (стрелки Size 0 нет)'
             }
           >
