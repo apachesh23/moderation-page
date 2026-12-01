@@ -546,3 +546,8 @@
 .ed-full-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06); font: inherit; font-size: 12.5px; font-weight: 500; color: var(--text-2); cursor: pointer; }
 .ed-full-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
 .ed-full-btn.is-on { color: var(--accent); }
+
+/* тултип-обёртки в сетке проекций: ячейка тянется на всю клетку, крестик остаётся в углу */
+.pj-cell-wrap > .tt:has(> .pj-cell) { display: flex; width: 100%; }
+.pj-cell-wrap > .tt:has(> .pj-cell-x) { position: absolute; top: 4px; right: 4px; }
+.pj-cell-wrap > .tt > .pj-cell-x { position: static; }

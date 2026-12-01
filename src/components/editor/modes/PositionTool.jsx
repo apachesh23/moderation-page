@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Tooltip } from '../../Tooltip.jsx';
 import { Icon } from '../../Icon.jsx';
 import { asset } from '../../../data/asset.js';
 
@@ -199,38 +200,45 @@ export function PositionTool({ ctx, bg, onBg }) {
       <div className="crop-bar" role="toolbar" aria-label="Position tools">
         <div className="ms-units" role="radiogroup" aria-label="Background">
           {[
-            ['white', 'White'],
-            ['silhouette', 'Silhouette'],
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={bg === id}
-              className={bg === id ? 'on' : ''}
-              onClick={() => {
-                saveBg(id);
-                onBg(id);
-              }}
-            >
-              {label}
-            </button>
+            ['white', 'White', 'Белый фон с точкой'],
+            ['silhouette', 'Silhouette', 'Силуэт под продуктом в реальном масштабе (пока — лицо под серьги)'],
+          ].map(([id, label, hint]) => (
+            <Tooltip key={id} text={label} hint={hint}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={bg === id}
+                className={bg === id ? 'on' : ''}
+                onClick={() => {
+                  saveBg(id);
+                  onBg(id);
+                }}
+              >
+                {label}
+              </button>
+            </Tooltip>
           ))}
         </div>
         <span className="crop-sep" />
-        <button type="button" className="crop-btn" onClick={autoCenter} disabled={centered} title="Центр габарита продукта — под точку">
-          <Icon name="target" size={15} />
-          AutoCenter
-        </button>
-        <span className="pos-offset" title="Смещение центра продукта от точки, px картинки">
-          {off.x > 0 ? '−' : off.x < 0 ? '+' : ''}
-          {Math.abs(off.x)}, {off.y > 0 ? '−' : off.y < 0 ? '+' : ''}
-          {Math.abs(off.y)} px
-        </span>
+        <Tooltip text="AutoCenter" hint="Центр габарита продукта — под красную точку">
+          <button type="button" className="crop-btn" onClick={autoCenter} disabled={centered}>
+            <Icon name="target" size={15} />
+            AutoCenter
+          </button>
+        </Tooltip>
+        <Tooltip text="Смещение от точки" hint="Центр продукта относительно красной точки, px картинки. Стрелки клавиатуры — сдвиг на 1px (Shift — 10px)">
+          <span className="pos-offset" tabIndex={0}>
+            {off.x > 0 ? '−' : off.x < 0 ? '+' : ''}
+            {Math.abs(off.x)}, {off.y > 0 ? '−' : off.y < 0 ? '+' : ''}
+            {Math.abs(off.y)} px
+          </span>
+        </Tooltip>
         <span className="crop-sep" />
-        <button type="button" className="crop-btn crop-btn--danger" onClick={reset} disabled={!edit.pos}>
-          Reset
-        </button>
+        <Tooltip text="Reset" hint="Вернуть точку в центр видимой области">
+          <button type="button" className="crop-btn crop-btn--danger" onClick={reset} disabled={!edit.pos}>
+            Reset
+          </button>
+        </Tooltip>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Tooltip } from '../Tooltip.jsx';
 import { Icon } from '../Icon.jsx';
 import { Thumb } from './Thumb.jsx';
 import { DRAG_TYPE } from './dnd.js';
@@ -127,12 +128,12 @@ export function ProjectionPicker({ value, onChange, projections, onAssign, onRem
           <div className="pj-grid">
             {sides.map((p) => (
               <div key={p.id} className="pj-cell-wrap" style={{ gridRow: p.row, gridColumn: p.col }}>
+                <Tooltip text={p.label} hint={p.filled ? p.size : 'Пусто — перетащите сюда изображение'}>
                 <button
                   type="button"
                   className={`pj-cell ${p.filled ? 'is-filled' : ''} ${p.id === value ? 'is-active' : ''} ${dropTarget === p.id ? 'is-drop' : ''}`}
                   aria-pressed={p.id === value}
                   onClick={() => pick(p.id)}
-                  title={p.filled ? `${p.label} · ${p.size}` : `${p.label} · empty`}
                   {...dropHandlers(p.id, p.id)}
                 >
                   <span className="pj-cell-img">
@@ -140,10 +141,13 @@ export function ProjectionPicker({ value, onChange, projections, onAssign, onRem
                   </span>
                   <span className="pj-cell-label">{p.label}</span>
                 </button>
+                </Tooltip>
                 {p.filled && (
-                  <button type="button" className="pj-cell-x" aria-label={`Remove ${p.label}`} title="Remove projection" onClick={() => onRemove(p.id)}>
-                    <Icon name="x" size={11} strokeWidth={2.4} />
-                  </button>
+                  <Tooltip text="Remove projection" hint={`Убрать изображение из ${p.label}`}>
+                    <button type="button" className="pj-cell-x" aria-label={`Remove ${p.label}`} onClick={() => onRemove(p.id)}>
+                      <Icon name="x" size={11} strokeWidth={2.4} />
+                    </button>
+                  </Tooltip>
                 )}
               </div>
             ))}

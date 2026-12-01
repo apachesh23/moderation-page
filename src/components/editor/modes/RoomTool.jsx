@@ -237,17 +237,17 @@ export function RoomTool({ ctx }) {
           ['rect', 'Rectangle', 'shapeRect'],
           ['rhombus', 'Rhombus', 'shapeRhombus'],
         ].map(([id, label, icon]) => (
-          <button
-            key={id}
-            type="button"
-            className={`crop-btn ${rooms[0]?.shape === id ? 'is-on' : ''}`}
-            onClick={() => add(id)}
-            aria-pressed={rooms[0]?.shape === id}
-            title={rooms.length && rooms[0].shape !== id ? `Пересоздать область: ${label}` : label}
-          >
-            <Icon name={icon} size={15} />
-            {label}
-          </button>
+          <Tooltip key={id} text={label} hint={rooms.length && rooms[0].shape !== id ? `Пересоздать область в форме ${label}` : rooms.length ? 'Область уже этой формы' : 'Добавить область по центру продукта'}>
+            <button
+              type="button"
+              className={`crop-btn ${rooms[0]?.shape === id ? 'is-on' : ''}`}
+              onClick={() => add(id)}
+              aria-pressed={rooms[0]?.shape === id}
+            >
+              <Icon name={icon} size={15} />
+              {label}
+            </button>
+          </Tooltip>
         ))}
         <span className="crop-sep" />
         <Tooltip text={showMeasures ? 'Hide measures' : 'Show measures'} hint="Стрелки и кривые из Measure — только для просмотра" keys={['H']}>
@@ -257,9 +257,11 @@ export function RoomTool({ ctx }) {
           </button>
         </Tooltip>
         <span className="crop-sep" />
-        <button type="button" className="crop-btn crop-btn--danger" onClick={() => setRooms([])} disabled={!rooms.length}>
-          Clear
-        </button>
+        <Tooltip text="Clear" hint="Удалить область Room на этой проекции">
+          <button type="button" className="crop-btn crop-btn--danger" onClick={() => setRooms([])} disabled={!rooms.length}>
+            Clear
+          </button>
+        </Tooltip>
       </div>
     </>
   );

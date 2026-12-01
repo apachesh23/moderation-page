@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Tooltip } from '../../Tooltip.jsx';
 import { Icon } from '../../Icon.jsx';
 import { clampPoint, clampRect, drawRect, fitRatio, moveRect, resizeRect, snapEdges, snapMove } from '../cropMath.js';
 import { buildDefaultArrows } from './measureDefaults.js';
@@ -133,27 +134,32 @@ export function SimpleTool({ ctx }) {
       </div>
 
       <div className="crop-bar" role="toolbar" aria-label="Simple tools">
-        <button
-          type="button"
-          className={`crop-btn ${locked && lock ? 'is-on' : ''}`}
-          aria-pressed={locked && !!lock}
-          aria-label="Proportional frame"
-          onClick={toggleLock}
-          disabled={!lock}
-          title={lock ? `Рамка в пропорции из размеров товара (W:H ${lock.label}). Нажмите, чтобы рисовать свободно` : 'Нужны Width и Height в размерах товара'}
-        >
-          <Icon name={locked && lock ? 'lock' : 'unlock'} size={15} />
-          {lock ? <span className="crop-ratio">{lock.label}</span> : 'Free'}
-        </button>
+        <Tooltip text="Пропорция рамки" hint={lock ? `Рамка в пропорции из размеров товара (W:H ${lock.label}). Нажмите, чтобы рисовать свободно` : 'Нужны Width и Height в размерах товара'}>
+          <button
+            type="button"
+            className={`crop-btn ${locked && lock ? 'is-on' : ''}`}
+            aria-pressed={locked && !!lock}
+            aria-label="Proportional frame"
+            onClick={toggleLock}
+            disabled={!lock}
+          >
+            <Icon name={locked && lock ? 'lock' : 'unlock'} size={15} />
+            {lock ? <span className="crop-ratio">{lock.label}</span> : 'Free'}
+          </button>
+        </Tooltip>
         <span className="crop-sep" />
-        <button type="button" className="crop-btn simple-apply" onClick={apply} disabled={!r} title={r ? 'Расставить стрелки по рамке и перейти в Measure' : 'Сначала нарисуйте рамку'}>
-          <Icon name="frameDims" size={15} />
-          Set arrows
-        </button>
+        <Tooltip text="Set arrows" hint={r ? 'Расставить стрелки по рамке и перейти в Measure' : 'Сначала нарисуйте рамку'}>
+          <button type="button" className="crop-btn simple-apply" onClick={apply} disabled={!r}>
+            <Icon name="frameDims" size={15} />
+            Set arrows
+          </button>
+        </Tooltip>
         <span className="crop-sep" />
-        <button type="button" className="crop-btn crop-btn--icon crop-btn--danger" aria-label="Clear frame" title="Clear frame" disabled={!r} onClick={() => setRect(null)}>
-          <Icon name="reset" size={15} />
-        </button>
+        <Tooltip text="Clear frame" hint="Удалить рамку">
+          <button type="button" className="crop-btn crop-btn--icon crop-btn--danger" aria-label="Clear frame" disabled={!r} onClick={() => setRect(null)}>
+            <Icon name="reset" size={15} />
+          </button>
+        </Tooltip>
       </div>
     </>
   );

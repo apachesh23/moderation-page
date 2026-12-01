@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Tooltip } from '../../Tooltip.jsx';
 import { Icon } from '../../Icon.jsx';
 import { fmtUnit } from './measureUnits.js';
 import { useFloatingMenu } from './useFloatingMenu.js';
@@ -98,10 +99,12 @@ export function MeasureMenu({ m, types, order, pos, dimValue, unit = 'cm', scale
           <Icon name="copy" size={13} />
           Duplicate
         </button>
-        <button type="button" className="btn btn--xs" onClick={onScaleLine} disabled={!scale.ok} title={scale.ok ? 'Пересчитать длину по Scaling measure' : scale.reason}>
-          <Icon name="ruler" size={13} />
-          Scale line
-        </button>
+        <Tooltip text="Scale line" hint={scale.ok ? 'Пересчитать длину по Scaling measure' : scale.reason}>
+          <button type="button" className="btn btn--xs" onClick={onScaleLine} disabled={!scale.ok}>
+            <Icon name="ruler" size={13} />
+            Scale line
+          </button>
+        </Tooltip>
         <button type="button" className="btn btn--xs ms-remove" onClick={onRemove}>
           <Icon name="trash" size={13} />
           Remove

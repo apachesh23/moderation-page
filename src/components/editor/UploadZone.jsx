@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Tooltip } from '../Tooltip.jsx';
 import { Icon } from '../Icon.jsx';
 
 /*
@@ -105,9 +106,11 @@ export function UploadZone({ onUploaded }) {
               {fmtSize(cur.bytes)}
               {items.length > 1 && ` · 1/${items.length}`}
             </span>
-            <button type="button" className="ed-icon-btn up-x" aria-label={`Discard ${cur.name}`} title="Discard" onClick={() => discard(cur.id)}>
-              <Icon name="x" size={12} />
-            </button>
+            <Tooltip text="Discard" hint="Убрать файл из загрузки">
+              <button type="button" className="ed-icon-btn up-x" aria-label={`Discard ${cur.name}`} onClick={() => discard(cur.id)}>
+                <Icon name="x" size={12} />
+              </button>
+            </Tooltip>
           </div>
           {cur.status === 'uploading' ? (
             <div className="up-bar" role="progressbar" aria-valuenow={Math.round(cur.progress)} aria-valuemin={0} aria-valuemax={100} aria-label={`Uploading ${cur.name}`}>

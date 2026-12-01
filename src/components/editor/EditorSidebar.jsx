@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Tooltip } from '../Tooltip.jsx';
 import { Icon } from '../Icon.jsx';
 import { Thumb } from './Thumb.jsx';
 import { ProjectionPicker } from './ProjectionPicker.jsx';
@@ -71,25 +72,22 @@ export function EditorSidebar({ images, projections, projection, onProjection, o
                   </span>
                 </button>
                 <span className="ed-img-actions">
-                  <button
-                    type="button"
-                    className="ed-icon-btn"
-                    aria-label="Manual re-do"
-                    title={img.redo ? 'Already sent to Background Removal' : 'Manual re-do'}
-                    disabled={!!img.redo}
-                    onClick={() => onRedo(img)}
-                  >
-                    <Icon name="redo" size={14} />
-                  </button>
-                  {img.src ? (
-                    <a className="ed-icon-btn" href={img.src} download={file} aria-label={`Download ${file}`} title="Download">
-                      <Icon name="download" size={14} />
-                    </a>
-                  ) : (
-                    <button type="button" className="ed-icon-btn" disabled aria-label="Download" title="No file in this mock">
-                      <Icon name="download" size={14} />
+                  <Tooltip text="Manual re-do" hint={img.redo ? 'Уже отправлено на Background Removal' : 'Отправить на таск Image Background Removal'}>
+                    <button type="button" className="ed-icon-btn" aria-label="Manual re-do" disabled={!!img.redo} onClick={() => onRedo(img)}>
+                      <Icon name="redo" size={14} />
                     </button>
-                  )}
+                  </Tooltip>
+                  <Tooltip text="Download" hint={img.src ? file : 'Нет файла в этом моке'}>
+                    {img.src ? (
+                      <a className="ed-icon-btn" href={img.src} download={file} aria-label={`Download ${file}`}>
+                        <Icon name="download" size={14} />
+                      </a>
+                    ) : (
+                      <button type="button" className="ed-icon-btn" disabled aria-label="Download">
+                        <Icon name="download" size={14} />
+                      </button>
+                    )}
+                  </Tooltip>
                 </span>
               </li>
             );

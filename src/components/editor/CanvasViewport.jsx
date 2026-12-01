@@ -683,20 +683,33 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
 
       {side && (
         <div className="ed-zoom ed-zoom--float" role="group" aria-label="Zoom">
-          <button type="button" className="ed-icon-btn" aria-label="Zoom out" title="Zoom out (−)" onClick={() => zoomAt(1 / 1.25, ...center())}>
-            <Icon name="minus" size={14} />
-          </button>
-          <span className="ed-zoom-val">{Math.round(view.z * 100)}%</span>
-          <button type="button" className="ed-icon-btn" aria-label="Zoom in" title="Zoom in (+)" onClick={() => zoomAt(1.25, ...center())}>
-            <Icon name="plus" size={14} />
-          </button>
+          <Tooltip text="Zoom out" hint="Или Alt + колесо" keys={['−']} placement="bottom">
+            <button type="button" className="ed-icon-btn" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.25, ...center())}>
+              <Icon name="minus" size={14} />
+            </button>
+          </Tooltip>
+          <Tooltip text="Масштаб" hint="0 — 100%" placement="bottom">
+            <span className="ed-zoom-val">{Math.round(view.z * 100)}%</span>
+          </Tooltip>
+          <Tooltip text="Zoom in" hint="Или Alt + колесо" keys={['+']} placement="bottom">
+            <button type="button" className="ed-icon-btn" aria-label="Zoom in" onClick={() => zoomAt(1.25, ...center())}>
+              <Icon name="plus" size={14} />
+            </button>
+          </Tooltip>
           <span className="ed-zoom-sep" />
-          <button type="button" className={`ed-icon-btn ${fitMode ? 'is-on' : ''}`} aria-label="Fit to screen" title="Fit (F)" onClick={() => {
-              setFitMode(true);
-              fit();
-            }}>
-            <Icon name="fit" size={14} />
-          </button>
+          <Tooltip text="Fit" hint="Вписать картинку в холст" keys={['F']} placement="bottom">
+            <button
+              type="button"
+              className={`ed-icon-btn ${fitMode ? 'is-on' : ''}`}
+              aria-label="Fit to screen"
+              onClick={() => {
+                setFitMode(true);
+                fit();
+              }}
+            >
+              <Icon name="fit" size={14} />
+            </button>
+          </Tooltip>
         </div>
       )}
 

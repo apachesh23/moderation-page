@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Tooltip } from '../Tooltip.jsx';
 import { Icon } from '../Icon.jsx';
 import { EditorSidebar } from './EditorSidebar.jsx';
 import { CanvasViewport } from './CanvasViewport.jsx';
@@ -275,46 +276,49 @@ export function EditorWorkspace() {
     <section ref={sectionRef} className={`card editor ${full ? 'is-full' : ''}`} aria-label="Editor" onMouseDownCapture={keepFocusOnMouse}>
       <header className="ed-head">
         <div className="ed-head-left">
-        <button
-          type="button"
-          className={`ed-icon-btn ${leftOpen ? 'is-on' : ''}`}
-          aria-pressed={leftOpen}
-          aria-label="Toggle projections and images panel"
-          title="Projections & images (I)"
-          onClick={() => setLeftOpen(!leftOpen)}
-        >
-          <Icon name="panelLeft" size={16} />
-        </button>
+        <Tooltip text={leftOpen ? 'Скрыть панель Images' : 'Показать панель Images'} hint="Проекции и изображения" keys={['I']} placement="bottom">
+          <button
+            type="button"
+            className={`ed-icon-btn ${leftOpen ? 'is-on' : ''}`}
+            aria-pressed={leftOpen}
+            aria-label="Toggle projections and images panel"
+            onClick={() => setLeftOpen(!leftOpen)}
+          >
+            <Icon name="panelLeft" size={16} />
+          </button>
+        </Tooltip>
         <span className="ed-head-sep" />
         <CanvasColors value={canvasColor} onChange={changeCanvasColor} />
         <span className="ed-head-sep" />
         <div className="ed-view" role="radiogroup" aria-label="Image display">
           {[
-            ['image', 'Image (M)', 'image'],
-            ['mask', 'Alpha mask — transparency (M)', 'maskView'],
-          ].map(([id, label, icon]) => (
-            <button key={id} type="button" role="radio" aria-checked={display === id} className={display === id ? 'on' : ''} title={label} aria-label={label} onClick={() => changeDisplay(id)}>
-              <Icon name={icon} size={15} />
-            </button>
+            ['image', 'Image', 'Картинка как есть', 'image'],
+            ['mask', 'Alpha mask', 'Только прозрачность: видно, где проблемы с альфа-каналом', 'maskView'],
+          ].map(([id, label, hint, icon]) => (
+            <Tooltip key={id} text={label} hint={hint} keys={['M']} placement="bottom">
+              <button type="button" role="radio" aria-checked={display === id} className={display === id ? 'on' : ''} aria-label={label} onClick={() => changeDisplay(id)}>
+                <Icon name={icon} size={15} />
+              </button>
+            </Tooltip>
           ))}
         </div>
         </div>
 
         <div className="ed-modes" role="tablist" aria-label="Editor mode">
           {MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              aria-selected={mode === m.id}
-              className={mode === m.id ? 'on' : ''}
-              disabled={m.disabled}
-              title={m.disabled ? m.reason : `${m.label} (${MODES.indexOf(m) + 1})`}
-              onClick={() => setMode(m.id)}
-            >
-              <Icon name={m.icon} size={15} />
-              {m.label}
-            </button>
+            <Tooltip key={m.id} text={m.label} hint={m.disabled ? m.reason : undefined} keys={m.disabled ? undefined : [String(MODES.indexOf(m) + 1)]} placement="bottom">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === m.id}
+                className={mode === m.id ? 'on' : ''}
+                disabled={m.disabled}
+                onClick={() => setMode(m.id)}
+              >
+                <Icon name={m.icon} size={15} />
+                {m.label}
+              </button>
+            </Tooltip>
           ))}
         </div>
 
@@ -325,16 +329,17 @@ export function EditorWorkspace() {
               <Picker labelId="sim-filter-label" items={filterItems} value={similarFilter} onChange={setSimilarFilter} search={false} align="left" popWidth="calc(var(--sim-filter-w) + 36px)" />
             </div>
           )}
-          <button
-            type="button"
-            className={`ed-icon-btn ${rightOpen ? 'is-on' : ''}`}
-            aria-pressed={rightOpen}
-            aria-label="Toggle similar products panel"
-            title="Similar products (S)"
-            onClick={() => setRightOpen(!rightOpen)}
-          >
-            <Icon name="panelRight" size={16} />
-          </button>
+          <Tooltip text={rightOpen ? 'Скрыть Similar products' : 'Показать Similar products'} hint="Тот же товар у других локалей" keys={['S']} placement="bottom">
+            <button
+              type="button"
+              className={`ed-icon-btn ${rightOpen ? 'is-on' : ''}`}
+              aria-pressed={rightOpen}
+              aria-label="Toggle similar products panel"
+              onClick={() => setRightOpen(!rightOpen)}
+            >
+              <Icon name="panelRight" size={16} />
+            </button>
+          </Tooltip>
         </div>
       </header>
 

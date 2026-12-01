@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Tooltip } from '../Tooltip.jsx';
 import { Icon } from '../Icon.jsx';
 import { HOTKEY_GROUPS } from './hotkeys.js';
 
@@ -20,9 +21,17 @@ export function HotkeysHelp({ open, onToggle, onClose }) {
 
   return (
     <div className="hk" ref={ref}>
-      <button type="button" className={`hk-btn ${open ? 'is-on' : ''}`} aria-expanded={open} aria-label="Keyboard shortcuts" title="Горячие клавиши (?)" onClick={onToggle}>
-        <Icon name="keyboard" size={16} />
-      </button>
+      {open ? (
+        <button type="button" className="hk-btn is-on" aria-expanded={open} aria-label="Keyboard shortcuts" onClick={onToggle}>
+          <Icon name="keyboard" size={16} />
+        </button>
+      ) : (
+        <Tooltip text="Горячие клавиши" keys={['?']}>
+          <button type="button" className="hk-btn" aria-expanded={open} aria-label="Keyboard shortcuts" onClick={onToggle}>
+            <Icon name="keyboard" size={16} />
+          </button>
+        </Tooltip>
+      )}
       {open && (
         <div className="hk-pop" role="dialog" aria-label="Keyboard shortcuts">
           <div className="hk-head">
