@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../../Icon.jsx';
 import { MeasuresView } from './MeasureTool.jsx';
 import { newMeasureId } from './measureDefaults.js';
+import { useMeasuresToggle } from './useMeasuresToggle.js';
+import { Tooltip } from '../../Tooltip.jsx';
 
 /*
  * Режим Room: зелёный четырёхугольник (область продукта для примерки в комнате) — на проекции только один.
@@ -56,7 +58,7 @@ export function RoomTool({ ctx }) {
   const [hover, setHover] = useState(null); // { id, i? , e? } — угол i, грань e (pts[e] → pts[e+1]) или вся область
   const [drag, setDrag] = useState(null);
   const [guides, setGuides] = useState([]); // направляющие выравнивания: { x } | { y }
-  const [showMeasures, setShowMeasures] = useState(false);
+  const [showMeasures, setShowMeasures] = useMeasuresToggle(false); // H — переключить
   const inv = 1 / view.z;
   const rooms = edit.room ?? [];
   const setRooms = (list) => onEdit({ room: list });
@@ -248,10 +250,12 @@ export function RoomTool({ ctx }) {
           </button>
         ))}
         <span className="crop-sep" />
-        <button type="button" className={`crop-btn ${showMeasures ? 'is-on' : ''}`} aria-pressed={showMeasures} onClick={() => setShowMeasures(!showMeasures)}>
-          <Icon name={showMeasures ? 'eye' : 'eyeOff'} size={15} />
-          Measures
-        </button>
+        <Tooltip text={showMeasures ? 'Hide measures' : 'Show measures'} hint="Стрелки и кривые из Measure — только для просмотра" keys={['H']}>
+          <button type="button" className={`crop-btn ${showMeasures ? 'is-on' : ''}`} aria-pressed={showMeasures} onClick={() => setShowMeasures(!showMeasures)}>
+            <Icon name={showMeasures ? 'eye' : 'eyeOff'} size={15} />
+            Measures
+          </button>
+        </Tooltip>
         <span className="crop-sep" />
         <button type="button" className="crop-btn crop-btn--danger" onClick={() => setRooms([])} disabled={!rooms.length}>
           Clear

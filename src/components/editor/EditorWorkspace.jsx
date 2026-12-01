@@ -3,7 +3,7 @@ import { Icon } from '../Icon.jsx';
 import { EditorSidebar } from './EditorSidebar.jsx';
 import { CanvasViewport } from './CanvasViewport.jsx';
 import { EMPTY_EDIT } from './cropMath.js';
-import { CANVAS_PRESETS, CanvasColors, loadCanvasColor, saveCanvasColor } from './CanvasColors.jsx';
+import { CanvasColors, loadCanvasColor, saveCanvasColor, swapCanvasColor } from './CanvasColors.jsx';
 import { hotkeyAllowed } from './hotkeys.js';
 import { RedoModal } from './RedoModal.jsx';
 import { SimilarPanel } from './SimilarPanel.jsx';
@@ -61,6 +61,19 @@ function collectIssues(projections, edits, cm) {
  * справа Similar products (тот же товар у других локалей).
  * Состояние изображений и проекций живёт здесь: сайдбар и холст его меняют (drag & drop, upload, re-do).
  */
+// Кнопки редактора не забирают фокус при клике мышью. Иначе после клика любая горячая клавиша включает
+// :focus-visible (Chrome считает, что пошёл ввод с клавиатуры), и на кнопке появляется рамка фокуса.
+// С клавиатуры (Tab) кнопки фокусируются как обычно. Перетаскиваемые элементы (картинки в списке) не трогаем.
+function keepFocusOnMouse(e) {
+  if (e.button !== 0) return;
+  const btn = e.target.closest?.('button, [role="radio"], [role="button"]');
+  if (!btn || btn.closest('[draggable="true"]') || e.target.closest('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  // фокус остался бы в поле ввода (например, в размерах), и горячие клавиши после клика не работали бы — снимаем его
+  const a = document.activeElement;
+  if (a && a !== document.body && a.matches?.('input, textarea, select, [contenteditable]')) a.blur();
+}
+
 export function EditorWorkspace() {
   const { lab } = useLab();
   const product = useProduct();
@@ -214,7 +227,7 @@ export function EditorWorkspace() {
     });
   }, [setFocusHandler]);
 
-  // горячие клавиши: 1–6 — режимы, Shift+F — полный экран, I / S — панели, B — цвет фона, M — маска
+  // горячие клавиши: 1–6 — режимы, Shift+F — полный экран, I / S — панели, X — цвет фона, M — маска
   const hotRef = useRef(null);
   hotRef.current = (e) => {
     if (!hotkeyAllowed(e)) return;
@@ -237,12 +250,10 @@ export function EditorWorkspace() {
     } else if (e.code === 'KeyS' && !e.shiftKey) {
       e.preventDefault();
       setRightOpen((o) => !o);
-    } else if (e.code === 'KeyB') {
+    } else if (e.code === 'KeyX' && !e.shiftKey) {
+      // X, как в Photoshop: два последних цвета фона меняются местами
       e.preventDefault();
-      const list = [...CANVAS_PRESETS.map(([c]) => c), canvasColor.custom];
-      const i = Math.max(0, list.indexOf(canvasColor.bg));
-      const next = list[(i + (e.shiftKey ? list.length - 1 : 1)) % list.length];
-      changeCanvasColor({ ...canvasColor, bg: next });
+      changeCanvasColor(swapCanvasColor(canvasColor));
     } else if (e.code === 'KeyM' && !e.shiftKey) {
       e.preventDefault();
       changeDisplay(display === 'mask' ? 'image' : 'mask');
@@ -261,7 +272,7 @@ export function EditorWorkspace() {
     <>
     {/* полноэкранный режим: подложка под редактором и панелью Save */}
     {full && <div className="ed-full-backdrop" aria-hidden="true" />}
-    <section ref={sectionRef} className={`card editor editor--${lab.editorSize} ${full ? 'is-full' : ''}`} aria-label="Editor">
+    <section ref={sectionRef} className={`card editor ${full ? 'is-full' : ''}`} aria-label="Editor" onMouseDownCapture={keepFocusOnMouse}>
       <header className="ed-head">
         <div className="ed-head-left">
         <button

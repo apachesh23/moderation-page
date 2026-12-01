@@ -1,10 +1,8 @@
 /* ================= Editor workspace ================= */
 /* .card.editor: специфичнее общего .card, чей padding иначе перебивает (editor.css подключается раньше app.css) */
 .card.editor { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-/* как в первом макете: шапка ~44px + рабочая область 680px */
-.editor--fixed { height: 724px; }
-/* по высоте окна: всё, что ниже sticky-навбара (52px) с небольшим отступом */
-.editor--viewport { height: calc(100vh - 52px - 24px); min-height: 560px; }
+/* высота редактора фиксированная: 720px вместе с шапкой */
+.editor { height: 720px; }
 
 /* шапка */
 /* шапка: слева панель + цвет фона, по центру режимы, справа резерв */
@@ -26,6 +24,8 @@
 .cc-chip { position: relative; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(0,0,0,.25); border-radius: 5px; cursor: pointer; }
 .cc-chip:hover { transform: scale(1.08); }
 .cc-chip.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+/* предыдущий цвет (B — переключиться на него): пунктирная рамка */
+.cc-chip.is-prev { outline: 1.5px dashed var(--text-muted); outline-offset: 2px; }
 .cc-input { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; }
 .ed-zoom { display: flex; align-items: center; gap: 2px; }
 .ed-zoom-val { min-width: 44px; text-align: center; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -86,7 +86,7 @@
   background-size: 20px 20px;
 }
 .ed-canvas.is-panning, .ed-canvas.is-panning * { cursor: grabbing !important; }
-/* зажат Alt — готовность к pan: «рука» поверх курсоров инструментов; кисть маски прячется */
+/* зажат Alt — готовность к pan / зуму колесом: «рука» поверх курсоров инструментов; кисть маски прячется */
 .ed-canvas.is-alt-pan .tool-surface, .ed-canvas.is-alt-pan .tool-surface * { cursor: grab !important; }
 .ed-canvas.is-alt-pan .mask-ring, .ed-canvas.is-panning .mask-ring { display: none; }
 .ed-canvas.is-drop { box-shadow: inset 0 0 0 2px var(--accent); background-color: color-mix(in srgb, var(--accent) 5%, #fff); }
@@ -107,7 +107,7 @@
 .ed-props { flex: 0 0 264px; min-width: 0; border-left: 1px solid var(--border); background: var(--surface); overflow-y: auto; }
 
 @media (max-width: 900px) {
-  .editor--viewport, .editor--fixed { height: auto; }
+  .editor { height: auto; }
   .ed-body { flex-direction: column; }
   .ed-side, .ed-props { flex-basis: auto; border: 0; border-bottom: 1px solid var(--border); }
   .ed-imgs { max-height: 260px; }
@@ -197,6 +197,9 @@
 /* уведомление: по центру холста над панелью режима; без панели — у нижнего края. Вылетает снизу вверх */
 .ed-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 15; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; background: #18181b; color: #fafafa; font-size: 12.5px; font-weight: 500; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.2); pointer-events: none; animation: toast-up .18s ease-out; }
 .ed-toast--over-bar { bottom: 64px; }
+/* подсказка «Ctrl + колесо — зум», когда колесо над холстом листает страницу */
+.ed-wheel-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 16; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; background: rgba(24, 24, 27, .82); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; animation: toast-up .18s ease-out; }
+.ed-wheel-hint kbd { padding: 0 6px; border-radius: 5px; background: rgba(255,255,255,.16); font: 600 11.5px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 @keyframes toast-up { from { opacity: 0; transform: translate(-50%, 16px); } }
 @media (prefers-reduced-motion: reduce) { .ed-toast { animation: none; } }
 .ed-toast svg { color: #4ade80; }
@@ -283,13 +286,13 @@
 .crop-shade { position: absolute; inset: 0; overflow: hidden; }
 .crop-shade > span { position: absolute; box-shadow: 0 0 0 99999px rgba(15, 23, 42, .45); }
 /* размеры элементов рамки постоянны на экране: умножаются на --iz = 1 / zoom */
-.crop-box { position: absolute; box-sizing: border-box; border: calc(var(--iz) * 1.5px) solid var(--accent); pointer-events: auto; cursor: move; }
+.crop-box { position: absolute; box-sizing: border-box; border: calc(var(--iz) * 1.5px) solid var(--crop-line, var(--accent)); pointer-events: auto; cursor: move; }
 .crop-thirds { position: absolute; inset: 0; pointer-events: none;
   background:
     linear-gradient(to right, transparent calc(33.33% - var(--iz) * .5px), rgba(255,255,255,.6) 0, rgba(255,255,255,.6) calc(33.33% + var(--iz) * .5px), transparent 0, transparent calc(66.66% - var(--iz) * .5px), rgba(255,255,255,.6) 0, rgba(255,255,255,.6) calc(66.66% + var(--iz) * .5px), transparent 0),
     linear-gradient(to bottom, transparent calc(33.33% - var(--iz) * .5px), rgba(255,255,255,.6) 0, rgba(255,255,255,.6) calc(33.33% + var(--iz) * .5px), transparent 0, transparent calc(66.66% - var(--iz) * .5px), rgba(255,255,255,.6) 0, rgba(255,255,255,.6) calc(66.66% + var(--iz) * .5px), transparent 0);
 }
-.crop-h { position: absolute; width: calc(var(--iz) * 10px); height: calc(var(--iz) * 10px); box-sizing: border-box; background: #fff; border: calc(var(--iz) * 1.5px) solid var(--accent); border-radius: calc(var(--iz) * 2px); transform: translate(-50%, -50%); pointer-events: auto; }
+.crop-h { position: absolute; width: calc(var(--iz) * 10px); height: calc(var(--iz) * 10px); box-sizing: border-box; background: #fff; border: calc(var(--iz) * 1.5px) solid var(--crop-line, var(--accent)); border-radius: calc(var(--iz) * 2px); transform: translate(-50%, -50%); pointer-events: auto; }
 .crop-h--nw { left: 0; top: 0; cursor: nwse-resize; }
 .crop-h--n { left: 50%; top: 0; cursor: ns-resize; }
 .crop-h--ne { left: 100%; top: 0; cursor: nesw-resize; }
@@ -326,19 +329,19 @@
 
 /* ---------- пунктир вокруг предмета (габарит непустых пикселей) ---------- */
 .ed-bounds { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.ed-bounds rect { fill: none; stroke: var(--accent); opacity: .75; }
-.ed-bounds--frame rect { stroke: #71717a; opacity: .6; }
+/* цвета под фон холста (canvasInkFor): --bounds — габарит / кроп, --frame-line — граница картинки */
+.ed-bounds rect { fill: none; stroke: var(--bounds, color-mix(in srgb, var(--accent) 75%, transparent)); }
+.ed-bounds--frame rect { stroke: var(--frame-line, rgba(113, 113, 122, .6)); }
 
 /* ---------- режим Measure ---------- */
 .tool-surface--measure { cursor: crosshair; }
 .ms-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .ms-line { stroke: #18181b; stroke-linecap: round; }
 .ms-head { fill: #18181b; }
-.ms-arrow.is-active .ms-line { stroke: var(--accent); }
-.ms-arrow.is-active .ms-head { fill: var(--accent); }
-.ms-arrow.is-preview .ms-line { stroke: var(--accent); }
-.ms-arrow.is-preview .ms-head { fill: var(--accent); }
-.ms-handle { fill: #fff; stroke: var(--accent); }
+/* активная / новая стрелка: цвет под фон холста (--ms-active: на белом — синяя, на цветном — белая) */
+.ms-arrow.is-active .ms-line, .ms-arrow.is-preview .ms-line { stroke: var(--ms-active, #52525b); }
+.ms-arrow.is-active .ms-head, .ms-arrow.is-preview .ms-head { fill: var(--ms-active, #52525b); }
+.ms-handle { fill: #fff; stroke: #18181b; }
 /* подпись на середине стрелки; постоянный экранный размер */
 .ms-label {
   position: absolute; transform: translate(-50%, -50%); z-index: 1;
@@ -347,7 +350,7 @@
   white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;
 }
 .ms-label b { font-weight: 700; margin-right: calc(var(--iz) * 2px); }
-.ms-label.is-active { background: var(--accent); }
+.ms-label.is-active { background: var(--ms-active, #52525b); color: var(--ms-active-text, #fff); }
 
 /* панель Measure: удаление по типу и все сразу */
 .ms-chip { gap: 4px; padding: 0 8px; border: 1px solid var(--border); }
@@ -370,7 +373,7 @@
 .ms-arrow.is-scaling.is-active .ms-line { stroke: #c62a2f; }
 .ms-arrow.is-scaling.is-active .ms-head { fill: #c62a2f; }
 .ms-label.is-scaling { background: #e5484d; }
-.ms-label.is-scaling.is-active { background: #c62a2f; }
+.ms-label.is-scaling.is-active { background: #c62a2f; color: #fff; }
 .ms-chip-type.is-scaling { background: #e5484d; }
 
 /* меню настроек стрелки (ПКМ) */
@@ -432,17 +435,42 @@
 .tool-surface--mask { cursor: none; }
 /* полупрозрачность — у слоя целиком: пересечения мазков не темнеют */
 .mask-canvas { position: absolute; left: 0; top: 0; opacity: .5; pointer-events: none; }
-.mask-ring { position: absolute; z-index: 3; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid #18181b; box-shadow: 0 0 0 1px rgba(255,255,255,.85), inset 0 0 0 1px rgba(255,255,255,.85); background: rgba(0, 230, 64, .18); pointer-events: none; display: grid; place-items: center; }
-.mask-ring.is-erase { background: transparent; border-style: dashed; }
+/* курсор кисти: один контур цвета --ring (на белом — тёмный, на цветном — белый) + тонкая контрастная тень снаружи */
+.mask-ring { position: absolute; z-index: 3; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid var(--ring, #18181b); box-shadow: 0 0 0 1px var(--ring-shadow, rgba(255,255,255,.9)); background: rgba(0, 230, 64, .25); pointer-events: none; display: grid; place-items: center; }
+.mask-ring.is-erase { background: transparent; border-style: dashed; box-shadow: none; filter: drop-shadow(0 0 1px var(--ring-shadow, rgba(255,255,255,.9))); }
 .mask-ring b { padding: 1px 6px; border-radius: 4px; background: #18181b; color: #fff; font-size: 11px; font-weight: 600; }
 .mask-tools button { display: inline-flex; align-items: center; gap: 5px; }
-.mask-sizes { display: inline-flex; align-items: center; gap: 2px; }
-.mask-sizes button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; }
-.mask-sizes button:hover { background: var(--bg); }
-.mask-sizes button span { border-radius: 50%; background: var(--text-2); }
-.mask-sizes button.on { background: var(--accent-tint); }
-.mask-sizes button.on span { background: var(--accent); }
-.mask-size-val { min-width: 46px; padding: 0 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; cursor: help; }
+/* полигон: курсор-прицел; превью полигона и Shift-линии кисти */
+.tool-surface--mask.is-poly, .tool-surface--mask.is-fill { cursor: crosshair; }
+.mask-tools .mask-shape { display: grid; place-items: center; min-width: 34px; padding: 0; }
+.mask-preview { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.mask-pv-stroke { stroke: rgba(0, 230, 64, .4); stroke-linecap: round; }
+.mask-pv-fill { fill: rgba(0, 230, 64, .3); }
+.mask-pv-edge { fill: none; stroke: #18181b; stroke-linejoin: round; }
+.mask-pv-vert { fill: #fff; stroke: #18181b; }
+.mask-pv-vert.is-first { fill: #00e640; }
+.mask-pv-vert.is-hot { fill: #fff; stroke: #00a82f; }
+.mask-preview.is-erase .mask-pv-stroke { stroke: rgba(229, 72, 77, .3); }
+.mask-preview.is-erase .mask-pv-fill { fill: rgba(229, 72, 77, .22); }
+.mask-preview.is-erase .mask-pv-vert.is-first { fill: #e5484d; }
+.mask-hint { position: absolute; z-index: 4; left: 50%; top: 12px; transform: translateX(-50%); padding: 4px 10px; border-radius: 6px; background: rgba(24, 24, 27, .82); color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; }
+/* размер кисти: одна кнопка (кружок + значение) и меню вверх с пресетами и ползунком */
+.mask-size { position: relative; flex: none; display: inline-flex; }
+.mask-size-btn { gap: 6px; padding: 0 8px; }
+.mask-size-btn:disabled { opacity: .4; cursor: default; }
+.mask-size-dot { display: grid; place-items: center; width: 18px; height: 18px; }
+.mask-size-dot span { border-radius: 50%; background: var(--text-2); }
+.mask-size-btn.is-on .mask-size-dot span { background: var(--accent); }
+.mask-size-val { min-width: 34px; font-size: 12px; font-weight: 600; color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.mask-size-pop { position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: grid; gap: 10px; padding: 8px; border-radius: 10px; background: var(--surface); box-shadow: 0 10px 30px rgba(15,23,42,.18), 0 0 0 1px rgba(0,0,0,.06); }
+.mask-size-presets { display: grid; grid-template-columns: repeat(5, 54px); gap: 4px; }
+.mask-size-presets button { display: grid; justify-items: center; gap: 2px; padding: 6px 0 5px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); cursor: pointer; }
+.mask-size-presets button:hover { background: var(--bg); }
+.mask-size-presets button.on { background: var(--accent-tint); color: var(--accent); }
+.mask-size-presets button.on .mask-size-dot span { background: var(--accent); }
+.mask-size-presets b { font-size: 12px; font-weight: 600; }
+.mask-size-presets small { font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mask-size-pop input[type=range] { width: 100%; margin: 0; accent-color: var(--accent); }
 
 /* ---------- режим Position ---------- */
 /* белый фон без клетки: продукт смотрится как на виджете */
@@ -452,8 +480,8 @@
 .tool-surface--position { cursor: move; }
 .tool-surface--position.is-dragging, .tool-surface--position.is-dragging * { cursor: grabbing !important; }
 .pos-outline { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.pos-outline rect { fill: none; stroke: var(--accent); }
-.pos-center { fill: none; stroke: var(--accent); }
+.pos-outline rect { fill: none; stroke: var(--bounds, var(--accent)); }
+.pos-center { fill: none; stroke: var(--bounds, var(--accent)); }
 /* точка крепления: постоянного размера на экране */
 .pos-dot { position: absolute; width: calc(var(--iz) * 9px); height: calc(var(--iz) * 9px); margin: calc(var(--iz) * -4.5px) 0 0 calc(var(--iz) * -4.5px);
   border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 calc(var(--iz) * 2px) rgba(255,255,255,.9); pointer-events: none; }

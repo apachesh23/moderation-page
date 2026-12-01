@@ -2,17 +2,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../Icon.jsx';
 import { EarringThumb } from './Thumb.jsx';
 import { DRAG_TYPE } from './dnd.js';
-import { gridLineFor } from './CanvasColors.jsx';
+import { canvasInkFor, gridLineFor } from './CanvasColors.jsx';
 import { MODE_TOOLS } from './modes/index.js';
 import { EMPTY_EDIT, autoCropRect, buildMaskUrl, clampRect, rotatedFrame } from './cropMath.js';
 import { PositionBackdrop, loadPositionBg, positionScene } from './modes/PositionTool.jsx';
 import { HotkeysHelp } from './HotkeysHelp.jsx';
 import { hotkeyAllowed } from './hotkeys.js';
+import { useLab } from '../../lab/LabContext.jsx';
+import { usePageUi } from '../../data/PageUiContext.jsx';
 
 /*
  * Холст: картинка проекции в натуральном размере, вид = translate + scale.
  *   — при смене картинки и при ресайзе окна вписывается целиком (Fit), без скроллбаров;
- *   — колесо мыши: зум к курсору;
+ *   — колесо мыши (Lab → wheelMode):
+ *       scroll — колесо листает страницу, Alt + колесо — зум к курсору (как в IST Editor);
+ *                Ctrl + колесо (пинч тачпада) — тоже зум, если его не забрал инструмент (в Mask это размер кисти);
+ *       zoom   — колесо всегда зумит;
+ *     в полноэкранном редакторе колесо зумит всегда. Колесо, которое забрал инструмент режима (кисть Mask),
+ *     приходит сюда с defaultPrevented и пропускается;
  *   — средняя кнопка мыши или Alt + ЛКМ (зажать и тянуть): pan.
  * На холст можно перетащить изображение из списка — оно станет текущей проекцией.
  *
@@ -234,16 +241,44 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
     setFitMode(false);
   }, []);
 
-  // колесо: зум к курсору (non-passive, чтобы не скроллилась страница)
+  // колесо: зум к курсору или прокрутка страницы (non-passive, чтобы при зуме страница не скроллилась)
+  const { lab } = useLab();
+  const { editorFull } = usePageUi();
+  const wheelRef = useRef({});
+  wheelRef.current = { mode: lab.wheelMode, full: editorFull };
+  const [wheelHint, setWheelHint] = useState(false);
+  const hintTimer = useRef(null);
+  const hintCount = useRef(0);
+  useEffect(() => () => clearTimeout(hintTimer.current), []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const onWheel = (e) => {
+      if (e.defaultPrevented) return; // колесо забрал инструмент режима (кисть Mask)
       // над меню и плавающими панелями колесо работает как обычно (прокрутка), а не зумит холст
-      if (e.target.closest?.('.ms-menu, .crop-bar, .ed-zoom')) return;
+      if (e.target.closest?.('.ms-menu, .crop-bar, .ed-zoom, .hk')) return;
+      const w = wheelRef.current;
+      // Alt — зум (как в IST Editor); Ctrl / ⌘ — пинч тачпада, и чтобы браузер не масштабировал страницу
+      const zoomKey = e.altKey || e.ctrlKey || e.metaKey;
+      if (w.mode === 'scroll' && !w.full && !zoomKey) {
+        // страница листается; первые пару раз подсказываем, как зумить
+        if (hintCount.current < 3 && !hintTimer.current) {
+          hintCount.current += 1;
+          setWheelHint(true);
+          hintTimer.current = setTimeout(() => {
+            setWheelHint(false);
+            hintTimer.current = null;
+          }, 1600);
+        }
+        return;
+      }
       e.preventDefault();
+      // пинч тачпада приходит как Ctrl + колесо с маленьким deltaY — для него шаг крупнее
+      // Alt + колесо в части браузеров приходит как горизонтальная прокрутка (deltaX)
+      const d = e.deltaY || e.deltaX;
+      const k = e.ctrlKey && Math.abs(d) < 40 ? 0.01 : 0.0015;
       const r = el.getBoundingClientRect();
-      zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+      zoomAt(Math.exp(-d * k), e.clientX - r.left, e.clientY - r.top);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -355,7 +390,12 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
         patch = { ...patch, pos: { x: cur.pos.x + dx, y: cur.pos.y + dy } };
       }
       if (!('mask' in patch) && cur.mask?.length) {
-        patch = { ...patch, mask: cur.mask.map((m) => ({ ...m, points: m.points.map((p) => ({ x: p.x + dx, y: p.y + dy })) })) };
+        patch = {
+          ...patch,
+          mask: cur.mask.map((m) =>
+            m.fill ? { ...m, ox: (m.ox ?? 0) + dx, oy: (m.oy ?? 0) + dy } : { ...m, points: m.points.map((p) => ({ x: p.x + dx, y: p.y + dy })) },
+          ),
+        };
       }
     }
     onEdit(patch);
@@ -429,6 +469,8 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
     },
   };
 
+  const ink = canvasInkFor(bg);
+
   return (
     <main
       ref={ref}
@@ -436,6 +478,13 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       style={{
         '--canvas-bg': bg,
         '--grid-line': gridLineFor(bg),
+        '--ms-active': ink.active,
+        '--ms-active-text': ink.activeText,
+        '--ring': ink.ring,
+        '--ring-shadow': ink.ringShadow,
+        '--bounds': ink.bounds,
+        '--frame-line': ink.frame,
+        '--crop-line': ink.crop,
         // клетка привязана к центру картинки: зумится и двигается вместе с ней, не дёргается при повороте
         ...(side && frame
           ? {
@@ -496,11 +545,11 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
           {!showBounds && !isPos && frame && (
             <svg className="ed-bounds ed-bounds--frame" width={frame.w} height={frame.h} viewBox={`0 0 ${frame.w} ${frame.h}`} aria-hidden="true">
               <rect
-                x={0.625 / view.z}
-                y={0.625 / view.z}
-                width={Math.max(0, frame.w - 1.25 / view.z)}
-                height={Math.max(0, frame.h - 1.25 / view.z)}
-                strokeWidth={1.25 / view.z}
+                x={ink.boundsW / 2 / view.z}
+                y={ink.boundsW / 2 / view.z}
+                width={Math.max(0, frame.w - ink.boundsW / view.z)}
+                height={Math.max(0, frame.h - ink.boundsW / view.z)}
+                strokeWidth={ink.boundsW / view.z}
                 strokeDasharray={`${6 / view.z} ${4 / view.z}`}
               />
             </svg>
@@ -509,11 +558,11 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
             <svg className="ed-bounds" width={frame.w} height={frame.h} viewBox={`0 0 ${frame.w} ${frame.h}`} aria-hidden="true">
               {/* на полтолщины внутрь: картинка обрезана по кропу, иначе половина линии срезалась бы */}
               <rect
-                x={outline.x + 0.625 / view.z}
-                y={outline.y + 0.625 / view.z}
-                width={Math.max(0, outline.w - 1.25 / view.z)}
-                height={Math.max(0, outline.h - 1.25 / view.z)}
-                strokeWidth={1.25 / view.z}
+                x={outline.x + ink.boundsW / 2 / view.z}
+                y={outline.y + ink.boundsW / 2 / view.z}
+                width={Math.max(0, outline.w - ink.boundsW / view.z)}
+                height={Math.max(0, outline.h - ink.boundsW / view.z)}
+                strokeWidth={ink.boundsW / view.z}
                 strokeDasharray={`${6 / view.z} ${4 / view.z}`}
               />
             </svg>
@@ -579,6 +628,11 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       )}
 
       {/* уведомления — по центру холста, над панелью инструментов режима (вылетают из-за неё) */}
+      {wheelHint && (
+        <div className="ed-wheel-hint" role="status">
+          <kbd>Alt</kbd> + колесо — зум
+        </div>
+      )}
       {toast && (
         <div key={toast.id} className={`ed-toast ${Tool ? 'ed-toast--over-bar' : ''}`} role="status">
           <Icon name="check" size={14} strokeWidth={2.4} />
