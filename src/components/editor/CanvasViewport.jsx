@@ -49,9 +49,6 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [loaded, setLoaded] = useState({}); // src -> натуральный размер
   const [view, setView] = useState({ z: 1, x: 0, y: 0 });
-  // клетка в координатах картинки (px картинки): при вписанном виде ~GRID_PX на экране,
-  // при зуме и pan масштабируется и двигается вместе с картинкой.
-  const [grid, setGrid] = useState({ cell: GRID_PX });
   const [fitMode, setFitMode] = useState(true);
   const [panning, setPanning] = useState(false);
   const [dropOver, setDropOver] = useState(false);
@@ -194,20 +191,27 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       }
       const z = clamp(Math.min(A.w / 2 / ex, A.h / 2 / ey), MIN_Z, MAX_Z);
       setView({ z, x: A.cx - a.x * z, y: A.cy - a.y * z });
-      setGrid({ cell: GRID_PX / z });
       return;
     }
     const z = clamp(Math.min(A.w / f.w, A.h / f.h), MIN_Z, MAX_Z);
     setView({ z, x: (box.w - f.w * z) / 2, y: (box.h - f.h * z) / 2 });
-    // клетка пересчитывается при каждом вписывании: при Fit она всегда ~GRID_PX на экране
-    // (раньше считалась один раз на картинку — если холст в тот момент был крошечным, клетка оставалась огромной)
-    setGrid({ cell: GRID_PX / z });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nat, box, src, side, sceneKey, fitArea]);
 
   useEffect(() => {
     if (fitMode) fit();
   }, [fitMode, fit]);
+
+  // клетка сетки в px картинки: ~GRID_PX на экране, когда картинка вписана в ТЕКУЩИЙ холст.
+  // Зависит только от размера холста и картинки, а не от того, когда последний раз жали Fit:
+  // на одном и том же зуме в обычном окне сетка всегда одна и та же (раньше после Fit в полном экране она мельчала).
+  // При зуме и pan клетка масштабируется и двигается вместе с картинкой.
+  const grid = useMemo(() => {
+    const f = frame;
+    if (!f || !box.w || !box.h) return { cell: GRID_PX };
+    const A = fitArea();
+    return { cell: GRID_PX / clamp(Math.min(A.w / f.w, A.h / f.h), MIN_Z, MAX_Z) };
+  }, [frame, box, fitArea]);
 
   // центрировать сцену: центр продукта (кроп или вся картинка) — в центр холста; зум сохраняется,
   // а если продукт с ним не помещается — уменьшается до вписывания. В Position — как Fit (точка в центре).
@@ -221,9 +225,6 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
     const fitZ = clamp(Math.min(A.w / r.w, A.h / r.h), MIN_Z, MAX_Z);
     const v = viewRef.current;
     const z = Math.min(v.z, fitZ);
-    // зум уменьшился (вышли из полного экрана, открыли панель) — клетка в px картинки растёт так же,
-    // чтобы на экране она осталась прежнего размера (иначе сетка мельчала после полного экрана)
-    if (z !== v.z) setGrid((g) => ({ cell: (g.cell * v.z) / z }));
     setView({ z, x: A.cx - (r.x + r.w / 2) * z, y: A.cy - (r.y + r.h / 2) * z });
   };
   const recenterRef = useRef(recenter);
