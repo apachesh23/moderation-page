@@ -84,7 +84,8 @@ button, input, select { font: inherit; color: inherit; }
 
 .ph-meta-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
 /* Tags · Published · Weight — одной строкой на две узкие колонки */
-.ph-meta { grid-column: span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+/* растянут на обе узкие колонки: Weight упирается в правый край колонки SKU, промежутки делятся поровну */
+.ph-meta { grid-column: span 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; min-width: 0; }
 .ph-published { width: 72px; }
 /* карат: маленькое поле, единица внутри справа */
 .ph-weight { position: relative; width: 58px; }
