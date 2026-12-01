@@ -11,13 +11,12 @@ import { useDims } from '../data/DimsContext.jsx';
  *   вкладки On model / On me / Compare; карусель Daily Items; название, цена, ENQUIRE; Save and approve and next.
  * Фидбек модераторов: окно перекрывает данные, которые надо проверить перед Save, — поэтому:
  *   окно плавающее, тянется за шапку в любое место экрана, позиция запоминается (localStorage);
- *   его можно свернуть в полоску (кнопка «—» или двойной клик по шапке);
- *   страница под ним остаётся рабочей (не модальное).
+ *   фон под окном слегка затемнён, но страница остаётся рабочей (затемнение не ловит клики).
  * Сравнение в масштабе: продукт и предмет — по реальным размерам (продукт — из размеров товара, cm).
  */
 
 const POS_KEY = 'moderation-widget-pos';
-const W = 480;
+const W = 580;
 const EDGE = 8;
 
 // предметы для сравнения: размеры в cm (ширина × высота) и простая иллюстрация
@@ -116,7 +115,6 @@ export function WidgetWindow({ onClose }) {
   const product = useProduct();
   const { cm } = useDims();
   const [pos, setPos] = useState(() => clampPos(loadPos()));
-  const [collapsed, setCollapsed] = useState(false);
   const [tab, setTab] = useState('compare');
   const [item, setItem] = useState(DAILY[0].id);
   const [dragging, setDragging] = useState(false);
@@ -157,27 +155,23 @@ export function WidgetWindow({ onClose }) {
   else if (pw && !ph) ph = (pw * ar.h) / ar.w;
   else if (!ph && !pw) (ph = 5), (pw = (5 * ar.w) / ar.h);
   const cur = DAILY.find((d) => d.id === item) ?? DAILY[0];
-  const STAGE_H = 300;
+  const STAGE_H = 400;
   const STAGE_W = W - 48;
   const k = Math.min((STAGE_H * 0.78) / Math.max(ph, cur.h), (STAGE_W * 0.9) / (pw + cur.w + 3));
 
   const scrollStrip = (d) => stripRef.current?.scrollBy({ left: d * 180, behavior: 'smooth' });
 
   return createPortal(
-    <div className={`wdg ${collapsed ? 'is-collapsed' : ''} ${dragging ? 'is-dragging' : ''}`} style={{ left: pos.x, top: pos.y, width: W }} role="dialog" aria-label="Widget preview">
-      <div className="wdg-head" onMouseDown={startDrag} onDoubleClick={(e) => !e.target.closest('button') && setCollapsed((c) => !c)}>
+    <>
+    <div className="wdg-backdrop" aria-hidden="true" />
+    <div className={`wdg ${dragging ? 'is-dragging' : ''}`} style={{ left: pos.x, top: pos.y, width: W }} role="dialog" aria-label="Widget preview">
+      <div className="wdg-head" onMouseDown={startDrag}>
         <Icon name="move" size={14} />
         <span className="wdg-brand">
           <small>Powered by</small>
           tangiblee
         </span>
-        {collapsed && <span className="wdg-title">{product.name}</span>}
         <span className="wdg-head-btns">
-          <Tooltip text={collapsed ? 'Развернуть' : 'Свернуть в полоску'} hint="Или двойной клик по шапке" placement="bottom">
-            <button type="button" className="wdg-icon" aria-label={collapsed ? 'Expand' : 'Collapse'} onClick={() => setCollapsed((c) => !c)}>
-              <Icon name={collapsed ? 'chevronDown' : 'minus'} size={15} />
-            </button>
-          </Tooltip>
           <Tooltip text="Закрыть" placement="bottom">
             <button type="button" className="wdg-icon" aria-label="Close widget" onClick={onClose}>
               <Icon name="x" size={15} />
@@ -186,7 +180,6 @@ export function WidgetWindow({ onClose }) {
         </span>
       </div>
 
-      {!collapsed && (
         <div className="wdg-body">
           <div className="wdg-stage" style={{ height: STAGE_H }}>
             <span className="wdg-float wdg-float--bug" title="Report a problem">
@@ -254,8 +247,8 @@ export function WidgetWindow({ onClose }) {
             <button type="button" className="btn btn--primary">Save and approve and next</button>
           </div>
         </div>
-      )}
-    </div>,
+    </div>
+    </>,
     document.body,
   );
 }
