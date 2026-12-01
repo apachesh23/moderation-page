@@ -240,19 +240,32 @@
 .btn.is-on { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
 
 /* ---------- плавающая панель товара под навбаром (StickyProductBar) ---------- */
+/* сетка как у шапки (.ph-grid, 10 колонок); отступ = padding + рамка карточки, чтобы колонки совпадали */
 .psb { position: fixed; top: 52px; left: 0; right: 0; z-index: 45; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 6px 16px rgba(15,23,42,.08); transform: translateY(calc(-100% - 60px)); transition: transform .18s ease; }
 .psb.is-shown { transform: none; }
-.psb-inner { display: flex; align-items: center; gap: 16px; height: 52px; }
-.psb-id { flex: 1 1 200px; min-width: 0; display: grid; line-height: 1.25; }
-.psb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.psb-inner { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--gap); align-items: center; height: 52px; padding: 0 calc(var(--card-pad) + 1px); }
+.psb-cell { min-width: 0; grid-column: span 2; }
+.psb-cell .picker { width: 100%; }
+.psb-right { grid-column: 7 / 11; display: flex; align-items: center; gap: 12px; }
+.psb-id { display: grid; line-height: 1.25; padding: 0 4px; }
+.psb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--text); }
 .psb-sku { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.psb-field { flex: none; display: flex; align-items: center; gap: 8px; }
 .psb-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
-.psb-field--retailer .picker { width: 170px; }
-.psb-field--category .picker { width: 230px; }
-.psb-field--published .picker { width: 92px; }
-.psb-tags { display: flex; gap: 4px; }
-.psb-empty { color: var(--text-muted); }
+.psb-tags { flex: none; display: flex; gap: 4px; }
+.psb-pub { flex: none; display: flex; align-items: center; gap: 6px; }
+.psb-pub .picker { width: 84px; }
+.psb-empty { font-size: 12px; color: var(--text-muted); }
+/* размеры: колонка на размер — буква, cm, под ним in */
+.psb-dims { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; height: 40px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); cursor: pointer; font: inherit; color: var(--text); }
+.psb-dims:hover { border-color: var(--border-strong); }
+.psb-dim { display: grid; grid-template-columns: auto auto; column-gap: 4px; align-items: baseline; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.psb-dim b { grid-row: 1 / 3; align-self: center; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.psb-dim span { font-size: 13px; font-weight: 600; }
+.psb-dim small, .psb-units small { font-size: 11px; color: var(--text-muted); }
+.psb-units { display: grid; line-height: 1.2; font-size: 11px; color: var(--text-muted); }
 .psb-top { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-2); cursor: pointer; }
 .psb-top:hover { background: var(--bg); color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .psb { transition: none; } }
+/* тултип оборачивает кнопку размеров — растягиваем обёртку, а не только кнопку */
+.psb-right > .tt:has(> .psb-dims) { flex: 1; min-width: 0; }
+.psb-right > .tt > .psb-dims { width: 100%; }
