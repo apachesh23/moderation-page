@@ -166,13 +166,8 @@ export function Picker({
       </span>
     );
   } else if (chipMode === 'count') {
-    const first = byId.get(selected[0]);
-    triggerContent = (
-      <span className="pk-value" title={selected.join('\n')}>
-        <span className="pk-ellipsis">{first?.label}</span>
-        {selected.length > 1 && <span className="pk-more">+{selected.length - 1}</span>}
-      </span>
-    );
+    // через запятую — сколько помещается, остальное «+N»
+    triggerContent = <TextFit labels={selected.map((id) => byId.get(id)?.label ?? id)} />;
   } else {
     // чипы в одну строку: сколько влезает по ширине, остальное — «+N» (поле не растёт и не ломает раскладку)
     triggerContent = <ChipsFit ids={selected} byId={byId} onRemove={(id) => onChange(value.filter((v) => v !== id))} />;
@@ -366,6 +361,70 @@ function ChipsFit({ ids, byId, onRemove }) {
             <span className="pk-more-list">
               {hidden.map((id) => (
                 <span key={id}>{label(id)}</span>
+              ))}
+            </span>
+          }
+          placement="bottom"
+        >
+          <span className="pk-more">+{hidden.length}</span>
+        </Tooltip>
+      )}
+    </span>
+  );
+}
+
+/*
+ * Выбранное в multi (chipMode = 'count') — текстом через запятую: сколько помещается по ширине поля,
+ * остальное — «+N» (наведение — тултип со списком скрытых). Если не помещается даже первый — он обрезается «…».
+ * Ширины меряются по невидимой копии; пересчёт при изменении ширины поля.
+ */
+function TextFit({ labels }) {
+  const boxRef = useRef(null);
+  const measureRef = useRef(null);
+  const [fit, setFit] = useState(labels.length);
+  const key = labels.join('|');
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const m = measureRef.current;
+    if (!box || !m) return;
+    const calc = () => {
+      const W = box.clientWidth;
+      // ширина первых k пунктов вместе с запятыми — по правому краю k-го элемента копии
+      const ends = [...m.children].map((c) => c.offsetLeft + c.offsetWidth);
+      let n = 0;
+      for (let k = 1; k <= ends.length; k++) {
+        const rest = ends.length - k;
+        if (ends[k - 1] + (rest ? CHIP_GAP + MORE_W : 0) > W) break;
+        n = k;
+      }
+      setFit(Math.max(1, n));
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [key]);
+
+  const hidden = labels.slice(fit);
+  return (
+    <span className="pk-textfit" ref={boxRef}>
+      <span className="pk-textfit-measure" ref={measureRef} aria-hidden="true">
+        {labels.map((l, i) => (
+          <span key={i}>
+            {i ? ', ' : ''}
+            {l}
+          </span>
+        ))}
+      </span>
+      <span className="pk-ellipsis pk-textfit-shown">{labels.slice(0, fit).join(', ')}</span>
+      {hidden.length > 0 && (
+        <Tooltip
+          text={`Ещё ${hidden.length}`}
+          hint={
+            <span className="pk-more-list">
+              {hidden.map((l, i) => (
+                <span key={i}>{l}</span>
               ))}
             </span>
           }

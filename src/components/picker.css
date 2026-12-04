@@ -96,3 +96,9 @@
 .pk-link:disabled { opacity: .4; cursor: default; }
 .pk-link--strong { color: var(--accent); font-weight: 600; }
 .pk-link--strong:hover { color: var(--accent) !important; }
+
+/* выбранное через запятую (TextFit): что не влезло — «+N» */
+.pk-textfit { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+.pk-textfit-shown { flex: 0 1 auto; }
+.pk-textfit > .tt { flex: none; }
+.pk-textfit-measure { position: absolute; left: 0; top: 0; display: flex; visibility: hidden; pointer-events: none; white-space: pre; }
