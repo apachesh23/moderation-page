@@ -11,7 +11,7 @@ import { Tooltip } from './Tooltip.jsx';
 import { useLab } from '../lab/LabContext.jsx';
 import { useProduct } from '../data/useProduct.js';
 import { useDims } from '../data/DimsContext.jsx';
-import { RETAILERS, getCategories, STATUSES, BP_COMMENTS, MOD_COMMENTS } from '../data/mock.js';
+import { RETAILERS, getCategories, STATUSES, BP_COMMENTS } from '../data/mock.js';
 
 function Disclosure({ title, children }) {
   const [open, setOpen] = useState(false);
@@ -50,7 +50,6 @@ export function ProductHeader() {
     notes: '',
     bpComments: product.bpComments,
     comments: '',
-    modComments: [],
     status: product.status,
     externalId: product.externalId,
     name: PARSED_NAME,
@@ -110,7 +109,6 @@ export function ProductHeader() {
         <PickerField label="Retailer" items={RETAILERS} value={f.retailer} onChange={upd('retailer')} search />
         <TextField label="Brand" value={f.brand} onChange={upd('brand')} />
         <PickerField
-         
           label="Category"
           items={getCategories(true)}
           value={f.category}
@@ -119,9 +117,9 @@ export function ProductHeader() {
           search="auto"
           searchThreshold={12}
         />
-        <TextField label="Notes" value={f.notes} onChange={upd('notes')} />
+        {/* Комментарий для БП — на две колонки (бывший Notes переехал во 2-й ряд под Category) */}
         <PickerField
-         
+          className="ph-bp"
           label="Комментарий для БП"
           placeholder="-- Комментарий для БП --"
           items={BP_COMMENTS}
@@ -137,17 +135,8 @@ export function ProductHeader() {
         <div className="ph-left">
           <div className="ph-row ph-row--comments">
             <TextField label="Comments" value={f.comments} onChange={upd('comments')} />
-            <PickerField
-              label="Комментарии"
-              placeholder="-- Комментарии --"
-              items={MOD_COMMENTS}
-              value={f.modComments}
-              onChange={upd('modComments')}
-              multiple
-              search
-                  descMode={lab.commentDescriptions}
-              popWidth={440}
-            />
+            {/* поле «Комментарии» (MOD_COMMENTS) убрано — на его месте Notes */}
+            <TextField label="Notes" value={f.notes} onChange={upd('notes')} />
           </div>
           <div className="ph-row ph-row--3">
             <PickerField

@@ -71,13 +71,15 @@ button, input, select { font: inherit; color: inherit; }
 .disclosure-body { flex-basis: 100%; order: 10; }
 
 /* сетка 5 колонок, повторяет привычную раскладку оригинала:
-   Retailer/Status/Tags | Brand/External Id/Published | Category/Name/Weight | Notes | Комментарий для БП
+   Retailer/Status/Tags | Brand/External Id/Published | Category/Notes/Name/Weight | Комментарий для БП (на 2 колонки)
    Первые две колонки уже (короткие значения: самый длинный статус ReadyForModeration, SKU), третья шире. */
 :root { --ph-cols: minmax(0, .8fr) minmax(0, .62fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
 .ph-grid { display: grid; grid-template-columns: var(--ph-cols); gap: var(--gap); align-items: start; }
 /* левая часть (ряды 2–4) и её ряды — на тех же колонках (subgrid), границы совпадают с рядом 1 */
 .ph-left { grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; row-gap: var(--gap); min-width: 0; }
 .ph-dims { grid-column: 4 / 6; min-width: 0; }
+/* Комментарий для БП — над таблицей размеров, на обе её колонки */
+.ph-bp { grid-column: 4 / 6; }
 
 .ph-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: var(--gap); align-items: start; }
 .ph-row--comments > :first-child { grid-column: span 2; }
@@ -125,6 +127,7 @@ button, input, select { font: inherit; color: inherit; }
   .page-width { padding: 0 16px; }
   .ph-grid { grid-template-columns: 1fr; }
   .ph-row--comments > :first-child { grid-column: auto; }
+  .ph-bp { grid-column: 1 / -1; }
   .navbar-brand { margin-right: 8px; }
 }
 
