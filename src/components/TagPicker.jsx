@@ -12,13 +12,14 @@ import { Icon } from './Icon.jsx';
 export const TAG_GROUPS = [
   {
     title: 'Gender',
-    // две колонки, построчно: слева — пол, справа напротив — его unisex-вариант; внизу — остальное
-    //   Male   | Unisex
+    // две колонки, построчно: слева — основные, справа напротив — unisex-вариант (null — пустая клетка)
+    //   Male   |
     //   Female | UnisexF
     //   Boy    | UnisexB
     //   Girl   | UnisexG
-    //   Infant | Custom
-    tags: ['Male', 'Unisex', 'Female', 'UnisexF', 'Boy', 'UnisexB', 'Girl', 'UnisexG', 'Infant', 'Custom'],
+    //   Infant |
+    //   Unisex | Custom
+    tags: ['Male', null, 'Female', 'UnisexF', 'Boy', 'UnisexB', 'Girl', 'UnisexG', 'Infant', null, 'Unisex', 'Custom'],
   },
 ];
 
@@ -79,6 +80,7 @@ export function TagsModal({ value, onPick, onClose }) {
               <h3 id={`tags-g${gi}`}>{g.title}</h3>
               <div className="tags-list" role="radiogroup" aria-labelledby={`tags-g${gi}`}>
                 {g.tags.map((t, i) => {
+                  if (!t) return <span key={`empty${i}`} aria-hidden="true" />;
                   const on = t === value;
                   return (
                     <button
