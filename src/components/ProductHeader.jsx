@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { AdditionalProperties } from './AdditionalProperties.jsx';
 import { CopyMenu } from './CopyMenu.jsx';
@@ -8,23 +8,14 @@ import { DimensionsTable } from './DimensionsTable.jsx';
 import { StickyProductBar } from './StickyProductBar.jsx';
 import { TagButton } from './TagPicker.jsx';
 import { Tooltip } from './Tooltip.jsx';
+import { HeaderOverlay } from './HeaderOverlay.jsx';
+import { Thumb } from './editor/Thumb.jsx';
+import { getSimilar } from '../data/similar.js';
 import { useLab } from '../lab/LabContext.jsx';
 import { useProduct } from '../data/useProduct.js';
 import { useDims } from '../data/DimsContext.jsx';
 import { RETAILERS, getCategories, STATUSES, BP_COMMENTS } from '../data/mock.js';
 
-function Disclosure({ title, children }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="disclosure">
-      <button type="button" className="disclosure-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {title}
-        <Icon name="chevronDown" size={14} strokeWidth={2.2} className={open ? 'rot' : ''} />
-      </button>
-      {open && <div className="disclosure-body">{children}</div>}
-    </div>
-  );
-}
 
 const PUBLISHED = [{ id: 'True', label: 'True' }, { id: 'False', label: 'False' }];
 
@@ -62,11 +53,17 @@ export function ProductHeader() {
   // размеры — общие с редактором (DimsContext): правка здесь сразу видна в редакторе и наоборот
   const { cm, inch, setCm, setInch } = useDims();
 
-  const [sameName, setSameName] = useState(false);
-  const [apOpen, setApOpen] = useState(false);
+  // панели поверх шапки (как Additional Properties); открыта максимум одна: 'same' | 'examples' | 'ap' | null
+  const [panel, setPanel] = useState(null);
+  const togglePanel = (id) => setPanel((p) => (p === id ? null : id));
+  const closePanel = useCallback(() => setPanel(null), []);
+  const sameBtnRef = useRef(null);
+  const exBtnRef = useRef(null);
   const apBtnRef = useRef(null);
+  const apOpen = panel === 'ap';
+  // товары с тем же именем (мок: тот же товар у других локалей)
+  const sameNameItems = useMemo(() => getSimilar(product).approved.slice(0, 1), [product]);
   const headerRef = useRef(null);
-  const closeAp = useCallback(() => setApOpen(false), []);
 
   return (
     <section ref={headerRef} className="card product-header" aria-label="Product">
@@ -77,20 +74,21 @@ export function ProductHeader() {
           <Icon name="arrowLeft" size={14} strokeWidth={2} />
           List of bags
         </a>
-        <button type="button" className="btn" aria-pressed={sameName} onClick={() => setSameName(!sameName)}>
-          {sameName ? 'Hide' : 'Show'} products with same name
-          <span className="count-badge">1</span>
+        <button ref={sameBtnRef} type="button" className={`btn ${panel === 'same' ? 'is-on' : ''}`} aria-expanded={panel === 'same'} onClick={() => togglePanel('same')}>
+          Products with same name
+          <span className="count-badge">{sameNameItems.length}</span>
         </button>
         <span className="ph-divider" />
-        <Disclosure title="Product Examples">
-          <div className="placeholder">Product Examples: содержимое добавим позже</div>
-        </Disclosure>
+        <button ref={exBtnRef} type="button" className="disclosure-btn" aria-expanded={panel === 'examples'} onClick={() => togglePanel('examples')}>
+          Product Examples
+          <Icon name="chevronDown" size={14} strokeWidth={2.2} className={panel === 'examples' ? 'rot' : ''} />
+        </button>
         <button
           ref={apBtnRef}
           type="button"
           className="disclosure-btn"
           aria-expanded={apOpen}
-          onClick={() => setApOpen(!apOpen)}
+          onClick={() => togglePanel('ap')}
         >
           Additional Properties
           <Icon name="chevronDown" size={14} strokeWidth={2.2} className={apOpen ? 'rot' : ''} />
@@ -99,10 +97,50 @@ export function ProductHeader() {
       </div>
 
       <div className="ap-anchor">
-        <AdditionalProperties open={apOpen} onClose={closeAp} toggleRef={apBtnRef} />
+        <AdditionalProperties open={apOpen} onClose={closePanel} toggleRef={apBtnRef} />
+        {/* товары с тем же именем — поверх шапки */}
+        <HeaderOverlay open={panel === 'same'} onClose={closePanel} toggleRef={sameBtnRef} title={`Products with same name · ${sameNameItems.length}`}>
+          {sameNameItems.length ? (
+            <ul className="hov-list">
+              {sameNameItems.map((it) => (
+                <li key={it.id} className="hov-row">
+                  <span className="hov-thumb">
+                    <Thumb src={it.src} size={48} />
+                  </span>
+                  <span className="hov-main">
+                    <span className="hov-name">{it.title}</span>
+                    <span className="hov-sub">{it.locale}</span>
+                  </span>
+                  <span className="hov-status">
+                    <span className="pk-dot pk-dot--green" /> Approved
+                  </span>
+                  <a href="#" className="btn btn--xs" onClick={(e) => e.preventDefault()}>
+                    <Icon name="external" size={13} />
+                    Open
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="hov-empty">Других товаров с таким именем нет</div>
+          )}
+        </HeaderOverlay>
+        {/* примеры продукта — поверх шапки (содержимое в моке условное, уточнить) */}
+        <HeaderOverlay open={panel === 'examples'} onClose={closePanel} toggleRef={exBtnRef} title="Product Examples">
+          <div className="hov-examples">
+            {product.images.slice(0, 4).map((img, i) => (
+              <figure key={img.id} className="hov-ex">
+                <span className="hov-ex-img">
+                  <Thumb src={img.src} size={120} />
+                </span>
+                <figcaption>Example {i + 1} · .{img.ext}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="hov-note">Мок: какие именно примеры здесь показываются — уточнить.</div>
+        </HeaderOverlay>
       </div>
 
-      {sameName && <div className="placeholder">Products with same name: список добавим позже</div>}
 
       <div className="ph-grid">
         {/* ряд 1 */}
