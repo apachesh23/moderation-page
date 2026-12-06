@@ -8,7 +8,7 @@ import { EMPTY_TRANSFORM, autoCropRect, clampPoint, clampRect, drawRect, fitRati
  *   ПКМ (зажать и вести) — вращать картинку; с Shift — шагом 15°.
  *   Внизу — панель: Auto Crop, Crop Lock, отражения, повороты 90/180, угол, сброс.
  *   Рамка всегда внутри рабочей области (габарит повёрнутой картинки), в т.ч. с Crop Lock.
- *   Магнит: края рамки притягиваются к краям предмета (непустые пиксели) и краям области; Alt — без магнита.
+ *   Магнит: с Shift края рамки притягиваются к краям предмета (непустые пиксели), области и направляющим; без Shift — свободно.
  *   С Crop Lock магнит не работает (притяжение ломало бы пропорцию).
  *
  * Контракт инструмента режима (одинаковый для всех режимов, см. modes/index.js):
@@ -37,7 +37,7 @@ export function CropTool({ ctx }) {
     xs: [0, W, ...(bounds ? [bounds.x, bounds.x + bounds.w] : []), ...(ctx.guides?.v ?? [])],
     ys: [0, H, ...(bounds ? [bounds.y, bounds.y + bounds.h] : []), ...(ctx.guides?.h ?? [])],
   };
-  const snapOn = (ev) => !ratio && !ev.altKey;
+  const snapOn = (ev) => !ratio && ev.shiftKey; // магнит — осознанно, с Shift (Alt — только вид)
   const tol = 8 / view.z; // 8 экранных px
   const endDrag = () => setGuides([]);
 

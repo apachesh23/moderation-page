@@ -9,7 +9,7 @@ import { buildDefaultArrows } from './measureDefaults.js';
  *   ЛКМ — нарисовать рамку вокруг продукта; внутри рамки — двигать; хэндлы — менять размер.
  *   Рамка не выходит за реальный продукт: область = рамка кропа, иначе габарит предмета, иначе вся картинка.
  *   По умолчанию рамка рисуется в пропорции из размеров товара (W : H); замок в панели снимает пропорцию.
- *   Без пропорции края рамки липнут к краям предмета (магнит, Alt — без магнита).
+ *   Без пропорции, с Shift, края рамки липнут к краям предмета и направляющим (магнит).
  *   «Set arrows» — расставить стрелки по рамке (как Default Arrows) и перейти в режим Measure.
  * Рамка хранится в edit.simple (координаты frame) — у каждой проекции своя.
  * Контракт ctx — см. CropTool.jsx; дополнительно ctx.setMode(id).
@@ -45,7 +45,7 @@ export function SimpleTool({ ctx }) {
     ys: [0, H, ...(bounds ? [bounds.y - area.y, bounds.y + bounds.h - area.y] : []), ...(ctx.guides?.h ?? []).map((y) => y - area.y)],
   };
   const withSnap = (ev, rect, edges) => {
-    if (ratio || ev.altKey) {
+    if (ratio || !ev.shiftKey) { // магнит — только с Shift
       setGuides([]);
       return rect;
     }

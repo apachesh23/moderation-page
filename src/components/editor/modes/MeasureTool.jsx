@@ -20,7 +20,7 @@ import { fmtUnit, loadUnit } from './measureUnits.js';
  *   Пока тянешь стрелку / её конец / рисуешь новую — от засечек на концах идут выносные линии через весь холст.
  *   Рисовать можно и вокруг продукта: зона = картинка (или рамка кропа) + поле ~1/3 большей стороны —
  *   для декоративных стрелок сбоку. Граница зоны видна пунктиром, пока рисуешь или тянешь.
- *   Концы липнут к краям предмета/кропа/картинки: у H — по вертикали, у W — по горизонтали (Alt — без магнита).
+ *   Концы липнут к краям предмета/кропа/картинки: у H — по вертикали, у W — по горизонтали — только с Shift (магнит осознанный).
  *   ПКМ по пустому месту и вести — нарисовать кривую (красная линия). Отпустили — меню: чему равна длина линии
  *     (Width / Height / Depth / Curve Length, по умолчанию Curve Length = колонка Length) и значение.
  *     Save (как в старом админе): значение стрелки = значение / π (диаметр круга с такой длиной окружности),
@@ -339,7 +339,7 @@ export function MeasureTool({ ctx }) {
 
   // магнит концов: у H — по вертикали, у W — по горизонтали (по краям предмета, кропа, картинки)
   const snapPoint = (type, p, ev) => {
-    if (ev.altKey || type === 'D') return { p, g: [] };
+    if (!ev.shiftKey || type === 'D') return { p, g: [] }; // магнит — только с Shift
     const xs = [0, W, base.x, base.x + base.w, ...(bounds ? [bounds.x, bounds.x + bounds.w] : []), ...(ctx.guides?.v ?? [])];
     const ys = [0, H, base.y, base.y + base.h, ...(bounds ? [bounds.y, bounds.y + bounds.h] : []), ...(ctx.guides?.h ?? [])];
     const near = (v, list) => list.reduce((best, t) => (Math.abs(t - v) <= tol && (best === null || Math.abs(t - v) < Math.abs(best - v)) ? t : best), null);
@@ -352,8 +352,8 @@ export function MeasureTool({ ctx }) {
   };
 
   // направление стрелки от неподвижной точки o к p:
-  //   Shift — строго по ближайшей оси с шагом 45° (горизонталь / вертикаль / диагональ), независимо от типа;
-  //   без Shift — мягкий магнит к горизонтали/вертикали (Alt — без магнита).
+  //   Shift — строго по ближайшей оси с шагом 45° (горизонталь / вертикаль / диагональ), независимо от типа,
+  //   + магнит концов (snapPoint); без Shift — свободно.
   const alignDirection = (o, p, ev) => {
     const dx = p.x - o.x;
     const dy = p.y - o.y;
@@ -366,14 +366,6 @@ export function MeasureTool({ ctx }) {
       const axisG = Math.abs(Math.sin(q)) < 1e-6 ? [{ y: o.y }] : Math.abs(Math.cos(q)) < 1e-6 ? [{ x: o.x }] : [];
       return { p: snapped, g: axisG };
     }
-    if (ev.altKey) return { p, g: [] };
-    // магнит срабатывает, только если конец отходит от ровной оси не больше SOFT_PX экранных px и угол < SOFT_DEG
-    const SOFT_PX = 4;
-    const SOFT_DEG = 3;
-    const deg = (Math.abs(ang) * 180) / Math.PI; // 0..180
-    const off = SOFT_PX * inv; // в px картинки
-    if ((deg < SOFT_DEG || deg > 180 - SOFT_DEG) && Math.abs(dy) <= off) return { p: { x: p.x, y: o.y }, g: [{ y: o.y }] }; // горизонталь
-    if (Math.abs(deg - 90) < SOFT_DEG && Math.abs(dx) <= off) return { p: { x: o.x, y: p.y }, g: [{ x: o.x }] }; // вертикаль
     return { p, g: [] };
   };
 
