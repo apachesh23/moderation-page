@@ -12,7 +12,13 @@ import { Icon } from './Icon.jsx';
 export const TAG_GROUPS = [
   {
     title: 'Gender',
-    tags: ['Boy', 'Custom', 'Female', 'Girl', 'Infant', 'Male', 'Unisex', 'UnisexB', 'UnisexF', 'UnisexG'],
+    // две колонки, построчно: слева — пол, справа напротив — его unisex-вариант; внизу — остальное
+    //   Male   | Unisex
+    //   Female | UnisexF
+    //   Boy    | UnisexB
+    //   Girl   | UnisexG
+    //   Infant | Custom
+    tags: ['Male', 'Unisex', 'Female', 'UnisexF', 'Boy', 'UnisexB', 'Girl', 'UnisexG', 'Infant', 'Custom'],
   },
 ];
 
