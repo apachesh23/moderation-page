@@ -113,6 +113,7 @@ const PATHS = {
     </>
   ),
   swap: <path d="M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3" />,
+  magnet: <path d="M5 4h4v7a3 3 0 0 0 6 0V4h4v7a7 7 0 0 1-14 0zM5 8h4M15 8h4" />,
   polygon: <path d="M5 8l7-4 7 6-2 9H7z" />,
   bucket: <path d="M11 3.5l8 8-7 7a1.4 1.4 0 0 1-2 0l-6-6a1.4 1.4 0 0 1 0-2zM4.5 11.5h14M20 15.5s1.8 2.2 1.8 3.4a1.8 1.8 0 0 1-3.6 0c0-1.2 1.8-3.4 1.8-3.4z" />,
   image: (

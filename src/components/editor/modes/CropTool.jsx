@@ -37,7 +37,7 @@ export function CropTool({ ctx }) {
     xs: [0, W, ...(bounds ? [bounds.x, bounds.x + bounds.w] : []), ...(ctx.guides?.v ?? [])],
     ys: [0, H, ...(bounds ? [bounds.y, bounds.y + bounds.h] : []), ...(ctx.guides?.h ?? [])],
   };
-  const snapOn = (ev) => !ratio && ev.shiftKey; // магнит — осознанно, с Shift (Alt — только вид)
+  const snapOn = (ev) => !ratio && ctx.snapActive(ev); // магнит: кнопка «Магнит» XOR Shift
   const tol = 8 / view.z; // 8 экранных px
   const endDrag = () => setGuides([]);
 

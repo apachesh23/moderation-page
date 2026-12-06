@@ -7,7 +7,7 @@ import { Tooltip } from '../Tooltip.jsx';
  *     Потянуть из верхней — горизонтальная направляющая, из левой — вертикальная.
  *   Направляющую можно перетащить. Чтобы удалить — утащить обратно на линейку или дважды кликнуть по ней.
  *   Квадрат в углу, где сходятся линейки, — клик удаляет все направляющие.
- *   Магнит (с Shift): при перетаскивании липнет к краям продукта, кропа, картинки и к её центру.
+ *   Магнит (кнопка «Магнит» / Q; Shift — наоборот): при перетаскивании липнет к краям продукта, кропа, картинки и к её центру.
  *   Пока тянешь, рядом с линией видна координата в px картинки.
  * Направляющие — подсказка для глаза, не данные товара: хранятся только в интерфейсе, свои у каждой картинки,
  * общие для всех режимов. Координаты — в px картинки (кадра), поэтому при зуме и pan линии едут вместе с картинкой.
@@ -17,7 +17,7 @@ import { Tooltip } from '../Tooltip.jsx';
 const RULER = 14; // толщина линейки, экранные px
 const SNAP_PX = 6;
 
-export function Guides({ guides, onChange, view, canvasRect, snaps }) {
+export function Guides({ guides, onChange, view, canvasRect, snaps, snap: snapOn = false }) {
   const [drag, setDrag] = useState(null); // { axis: 'h'|'v', i, value, out }
 
   const toImg = (axis, e) => {
@@ -25,7 +25,7 @@ export function Guides({ guides, onChange, view, canvasRect, snaps }) {
     return axis === 'h' ? (e.clientY - r.top - view.y) / view.z : (e.clientX - r.left - view.x) / view.z;
   };
   const snap = (axis, v, e) => {
-    if (!e.shiftKey) return v; // магнит — только с Shift
+    if (snapOn === !!e.shiftKey) return v; // магнит: кнопка «Магнит» XOR Shift
     const list = axis === 'h' ? snaps.ys : snaps.xs;
     let best = v;
     let d = SNAP_PX / view.z;

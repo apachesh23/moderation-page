@@ -46,7 +46,7 @@ function parseSize(size) {
   return m ? { w: Number(m[1]), h: Number(m[2]) } : null;
 }
 
-export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview, bg = '#ffffff', display = 'image', layoutKey, mode, edit = EMPTY_EDIT, onEdit, lock, notify, dims, onDimChange, toast, onModeChange, full = false, onToggleFull, showGuides = true }) {
+export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview, bg = '#ffffff', display = 'image', layoutKey, mode, edit = EMPTY_EDIT, onEdit, lock, notify, dims, onDimChange, toast, onModeChange, full = false, onToggleFull, showGuides = true, snap = false }) {
   const ref = useRef(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [loaded, setLoaded] = useState({}); // src -> натуральный размер
@@ -479,6 +479,8 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
     },
     // направляющие (px кадра): инструменты режимов примагничиваются к ним; скрытые — не мешают
     guides: showGuides ? guides : { h: [], v: [] },
+    // магнит при перетаскивании: кнопка «Магнит» (snap) XOR Shift
+    snapActive: (ev) => snap !== !!ev.shiftKey,
     startDrag: (onMove, onUp) => {
       gestureRef.current = 'pending'; // всё, что поменяется до отпускания, — один шаг истории
       const up = (ev) => {
@@ -655,7 +657,7 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
 
       {/* подпись проекции — левый нижний угол; сверху по центру — полный экран */}
       {side && frame && showGuides && (
-        <Guides guides={guides} onChange={setGuidesAbs} view={view} canvasRect={() => ref.current.getBoundingClientRect()} snaps={guideSnaps} />
+        <Guides guides={guides} onChange={setGuidesAbs} view={view} canvasRect={() => ref.current.getBoundingClientRect()} snaps={guideSnaps} snap={snap} />
       )}
 
       {caption && <span className="ed-canvas-cap">{caption}</span>}

@@ -97,6 +97,24 @@ export function EditorWorkspace() {
       }
       return !v;
     });
+  // магнит: включён постоянно или нет (кнопка после направляющих, клавиша Q), запоминается в браузере.
+  // Выключен — Shift при перетаскивании включает магнит; включён — Shift временно выключает (как в Figma / Photoshop)
+  const [snap, setSnap] = useState(() => {
+    try {
+      return localStorage.getItem('moderation-snap') === 'on';
+    } catch {
+      return false;
+    }
+  });
+  const toggleSnap = () =>
+    setSnap((v) => {
+      try {
+        localStorage.setItem('moderation-snap', v ? 'off' : 'on');
+      } catch {
+        /* без хранилища */
+      }
+      return !v;
+    });
   const [display, setDisplay] = useState(() => {
     try {
       return localStorage.getItem('moderation-canvas-display') === 'mask' ? 'mask' : 'image';
@@ -279,6 +297,9 @@ export function EditorWorkspace() {
     } else if (e.code === 'KeyR' && !e.shiftKey) {
       e.preventDefault();
       toggleGuides();
+    } else if (e.code === 'KeyQ' && !e.shiftKey) {
+      e.preventDefault();
+      toggleSnap();
     } else if (e.code === 'KeyM' && !e.shiftKey) {
       e.preventDefault();
       changeDisplay(display === 'mask' ? 'image' : 'mask');
@@ -331,6 +352,16 @@ export function EditorWorkspace() {
         <Tooltip text={showGuides ? 'Скрыть направляющие' : 'Показать направляющие'} hint="Тянуть с верхнего / левого края холста" keys={['R']} placement="bottom">
           <button type="button" className={`ed-icon-btn ed-guides-btn ${showGuides ? 'is-on' : ''}`} aria-pressed={showGuides} aria-label="Guides" onClick={() => toggleGuides()}>
             <Icon name="guides" size={16} />
+          </button>
+        </Tooltip>
+        <Tooltip
+          text={snap ? 'Магнит включён' : 'Магнит выключен'}
+          hint={snap ? 'Shift при перетаскивании — временно без магнита' : 'Shift при перетаскивании — временно с магнитом'}
+          keys={['Q']}
+          placement="bottom"
+        >
+          <button type="button" className={`ed-icon-btn ed-guides-btn ${snap ? 'is-on' : ''}`} aria-pressed={snap} aria-label="Snap" onClick={() => toggleSnap()}>
+            <Icon name="magnet" size={16} />
           </button>
         </Tooltip>
         </div>
@@ -415,6 +446,7 @@ export function EditorWorkspace() {
           full={full}
           onToggleFull={toggleFull}
           showGuides={showGuides}
+          snap={snap}
         />
 
         {/* пустой фильтр — колонку не показываем, холст занимает её место; фильтр в шапке остаётся */}

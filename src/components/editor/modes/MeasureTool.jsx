@@ -339,7 +339,7 @@ export function MeasureTool({ ctx }) {
 
   // магнит концов: у H — по вертикали, у W — по горизонтали (по краям предмета, кропа, картинки)
   const snapPoint = (type, p, ev) => {
-    if (!ev.shiftKey || type === 'D') return { p, g: [] }; // магнит — только с Shift
+    if (!ctx.snapActive(ev) || type === 'D') return { p, g: [] }; // магнит: кнопка «Магнит» XOR Shift
     const xs = [0, W, base.x, base.x + base.w, ...(bounds ? [bounds.x, bounds.x + bounds.w] : []), ...(ctx.guides?.v ?? [])];
     const ys = [0, H, base.y, base.y + base.h, ...(bounds ? [bounds.y, bounds.y + bounds.h] : []), ...(ctx.guides?.h ?? [])];
     const near = (v, list) => list.reduce((best, t) => (Math.abs(t - v) <= tol && (best === null || Math.abs(t - v) < Math.abs(best - v)) ? t : best), null);
