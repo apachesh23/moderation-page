@@ -45,7 +45,6 @@ function DimInput({ value, onChange, onCommit, onDirty, label }) {
         }}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
-      <Icon name="chevronDown" size={13} className="select-chevron" />
     </div>
   );
 }
