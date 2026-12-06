@@ -98,7 +98,7 @@ export function StickyProductBar({ anchorRef, f, upd, published }) {
                 Tags
               </span>
               <span className="psb-tags">
-                <TagButton labelId={`${id}-t`} value={f.tags} onChange={upd('tags')} />
+                <TagButton labelId={`${id}-t`} value={f.tag} onChange={upd('tag')} />
               </span>
               <span className="psb-label" id={`${id}-p`}>
                 Published

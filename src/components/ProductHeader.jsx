@@ -26,14 +26,6 @@ function Disclosure({ title, children }) {
   );
 }
 
-// мок: теги ProductKind / RoomViewLayout по категории товара
-const MOCK_TAGS_BY_CATEGORY = {
-  earrings: { ProductKind: 'Earring' },
-  bracelets: { ProductKind: 'Bracelet' },
-  watches: { ProductKind: 'Watch' },
-  sofas: { ProductKind: 'Furniture', RoomViewLayout: 'LivingRoom' },
-};
-
 const PUBLISHED = [{ id: 'True', label: 'True' }, { id: 'False', label: 'False' }];
 
 /*
@@ -62,8 +54,7 @@ export function ProductHeader() {
     externalId: product.externalId,
     name: PARSED_NAME,
     published: 'True',
-    // теги по группам, в каждой — один (TagPicker.jsx); в моке ProductKind / RoomViewLayout — по категории товара
-    tags: { Gender: product.tags?.[0] ?? '', ...(MOCK_TAGS_BY_CATEGORY[product.category] ?? {}) },
+    tag: product.tags?.[0] ?? '', // один тег на товар, из любой группы (TagPicker.jsx)
     weight: '0',
   });
   const upd = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
@@ -166,7 +157,7 @@ export function ProductHeader() {
               <div className="ph-meta-item">
                 <span className="ph-meta-label" id="tags-label">Tags</span>
                 {/* клик по тегу — окно выбора (кнопки Edit больше нет) */}
-                <TagButton labelId="tags-label" value={f.tags} onChange={upd('tags')} />
+                <TagButton labelId="tags-label" value={f.tag} onChange={upd('tag')} />
               </div>
               <div className="ph-meta-item">
                 <span className="ph-meta-label" id="published-label">Published</span>

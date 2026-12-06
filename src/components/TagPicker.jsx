@@ -3,14 +3,13 @@ import { createPortal } from 'react-dom';
 import { Icon } from './Icon.jsx';
 
 /*
- * Теги товара — по группам: Gender, RoomViewLayout, ProductKind (все — в две колонки).
- * В оригинале — чекбоксы, но работают как переключатель: в каждой группе можно выбрать один тег.
- *   value — { Gender: 'Male', ProductKind: 'Bracelet', RoomViewLayout: '' } ('' / нет ключа — не выбран).
- *   TagButton — выбранные теги одной кнопкой («Male · Bracelet»); клик открывает окно (кнопки Edit нет).
- *     Есть теги — синий акцент; нет — серый «No tags».
- *   TagsModal — поиск по всем группам; клик по тегу выбирает его в своей группе, по выбранному — снимает.
- *     Окно не закрывается после выбора (групп несколько): Done / Esc / клик вне окна — закрыть.
- *     Clear all — снять все теги. Изменения применяются сразу.
+ * Тег товара — ОДИН на товар, из любой группы: Gender, RoomViewLayout, ProductKind (все — в две колонки).
+ * В оригинале — чекбоксы, но работают как переключатель.
+ *   value — строка с тегом ('' — тега нет).
+ *   TagButton — тег; клик открывает окно (кнопки Edit нет). Тег есть — синий акцент; нет — серый «No tag».
+ *   TagsModal — поиск по всем группам; клик по тегу выбирает его и закрывает окно, клик по выбранному — снимает.
+ *     Clear tag — убрать тег. Esc / Cancel / клик вне окна — закрыть без изменений.
+ *     При открытии список прокручен к выбранному тегу.
  */
 const PRODUCT_KIND = [
   'AdultToy', 'Anklet', 'Appliance', 'ArmBag', 'ArtMirror', 'Backpack', 'Bag', 'BiggerSizeInNavPanel', 'Bracelet', 'BridalRing',
@@ -58,34 +57,41 @@ export const TAG_GROUPS = [
 // подпись тега: у referenceItemUrl — адрес без протокола
 const tagLabel = (t) => (t.startsWith('referenceItemUrl:') ? `ref: ${t.slice('referenceItemUrl:'.length).replace(/^https?:\/\/(www\.)?/, '')}` : t);
 
-export function TagButton({ value = {}, onChange, labelId }) {
+export function TagButton({ value = '', onChange, labelId }) {
   const [open, setOpen] = useState(false);
-  const set = TAG_GROUPS.map((g) => value[g.id]).filter(Boolean);
   return (
     <>
       <button
         type="button"
-        className={`tag-btn ${set.length ? 'is-set' : ''}`}
+        className={`tag-btn ${value ? 'is-set' : ''}`}
         aria-haspopup="dialog"
         aria-labelledby={labelId}
-        title={set.length ? set.map(tagLabel).join('\n') : 'Добавить теги'}
+        title={value ? tagLabel(value) : 'Выбрать тег'}
         onClick={() => setOpen(true)}
       >
-        <span className="tag-btn-text">{set.length ? set.map(tagLabel).join(' · ') : 'No tags'}</span>
+        <span className="tag-btn-text">{value ? tagLabel(value) : 'No tag'}</span>
         <Icon name="pencil" size={11} />
       </button>
-      {open && <TagsModal value={value} onChange={onChange} onClose={() => setOpen(false)} />}
+      {open && (
+        <TagsModal
+          value={value}
+          onClose={() => setOpen(false)}
+          onPick={(t) => {
+            onChange(t);
+            setOpen(false);
+          }}
+        />
+      )}
     </>
   );
 }
 
-export function TagsModal({ value, onChange, onClose }) {
+export function TagsModal({ value, onPick, onClose }) {
   const [q, setQ] = useState('');
   const searchRef = useRef(null);
   const bodyRef = useRef(null);
 
-  // при открытии список прокручен к выбранному тегу: к самому нижнему из выбранных (обычно ProductKind —
-  // он в длинном списке); Gender и RoomViewLayout стоят выше и при этом чаще всего тоже видны
+  // при открытии список прокручен к выбранному тегу
   useEffect(() => {
     const body = bodyRef.current;
     const sel = body?.querySelectorAll('.tags-opt.on');
@@ -103,8 +109,6 @@ export function TagsModal({ value, onChange, onClose }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const pick = (group, t) => onChange({ ...value, [group]: value[group] === t ? '' : t });
-  const anySet = TAG_GROUPS.some((g) => value[g.id]);
 
   // поиск: по подписи; пустые клетки раскладки Gender при поиске не нужны
   const query = q.trim().toLowerCase();
@@ -119,7 +123,7 @@ export function TagsModal({ value, onChange, onClose }) {
   );
 
   const option = (g, t, wide = false) => {
-    const on = value[g.id] === t;
+    const on = value === t;
     return (
       <button
         key={t}
@@ -128,7 +132,7 @@ export function TagsModal({ value, onChange, onClose }) {
         aria-checked={on}
         className={`tags-opt ${on ? 'on' : ''} ${wide ? 'tags-opt--wide' : ''}`}
         title={wide ? t : undefined}
-        onClick={() => pick(g.id, t)}
+        onClick={() => onPick(on ? '' : t)}
       >
         <span className="tags-radio" aria-hidden="true">
           {on && <Icon name="check" size={12} strokeWidth={3} />}
@@ -158,7 +162,6 @@ export function TagsModal({ value, onChange, onClose }) {
             <section key={g.id} className="tags-group" aria-labelledby={`tags-g-${g.id}`}>
               <h3 id={`tags-g-${g.id}`}>
                 {g.id}
-                {value[g.id] && <span className="tags-group-val">{tagLabel(value[g.id])}</span>}
               </h3>
               <div className="tags-list" role="radiogroup" aria-labelledby={`tags-g-${g.id}`} style={{ '--tags-cols': g.cols }}>
                 {(query ? g.tags.filter(Boolean) : g.tags).map((t, i) => (t ? option(g, t) : <span key={`empty${i}`} aria-hidden="true" />))}
@@ -170,11 +173,11 @@ export function TagsModal({ value, onChange, onClose }) {
         </div>
 
         <footer className="modal-foot">
-          <button type="button" className="btn tags-clear" onClick={() => onChange({})} disabled={!anySet}>
-            Clear all
+          <button type="button" className="btn tags-clear" onClick={() => onPick('')} disabled={!value}>
+            Clear tag
           </button>
-          <button type="button" className="btn btn--primary" onClick={onClose}>
-            Done
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
           </button>
         </footer>
       </div>
