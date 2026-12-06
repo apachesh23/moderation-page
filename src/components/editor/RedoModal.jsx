@@ -30,7 +30,7 @@ export function RedoModal({ image, onClose, onConfirm }) {
 
         <div className="modal-body redo">
           <div className="redo-preview">
-            <Thumb src={image.src} size={88} />
+            <Thumb src={image.src} size={120} />
           </div>
           <div className="redo-info">
             <div className="redo-file" title={file}>
