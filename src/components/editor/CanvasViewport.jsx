@@ -609,8 +609,11 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
           </div>
           {/* пунктир во всех режимах, кроме Crop (там своя рамка): границы кропа, а без кропа — габарит предмета.
               Сразу видно, плотно ли обрезан продукт. SVG — штрих постоянный на экране (6px / 4px) при любом зуме */}
-          {/* серая граница области (габарит картинки) — когда нет синего пунктира, в т.ч. в Crop. Тот же штрих, что у синего */}
-          {!showBounds && !isPos && frame && (
+          {/* серая граница области (габарит картинки) — когда нет синего пунктира (кроме Crop: там затемнение вокруг кадра) */}
+          {/* Crop / Rotate: всё вокруг кадра картинки затемнено — граница видна без пунктира
+              (кадр при повороте — повёрнутая область, в пределах которой рисуется рамка кропа) */}
+          {mode === 'crop' && frame && <div className="ed-crop-dim" style={{ width: frame.w, height: frame.h }} aria-hidden="true" />}
+          {!showBounds && !isPos && mode !== 'crop' && frame && (
             <svg className="ed-bounds ed-bounds--frame" width={frame.w} height={frame.h} viewBox={`0 0 ${frame.w} ${frame.h}`} aria-hidden="true">
               <rect
                 x={ink.boundsW / 2 / view.z}
