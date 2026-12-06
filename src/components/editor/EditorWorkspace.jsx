@@ -314,7 +314,9 @@ export function EditorWorkspace() {
         <span className="ed-head-sep" />
         <CanvasColors value={canvasColor} onChange={changeCanvasColor} />
         <span className="ed-head-sep" />
-        <div className="ed-view" role="radiogroup" aria-label="Image display">
+        {/* Image / Alpha mask — переключатель-слайдер: подложка плавно едет под выбранный вариант */}
+        <div className={`ed-view ${display === 'mask' ? 'is-second' : ''}`} role="radiogroup" aria-label="Image display">
+          <span className="ed-view-thumb" aria-hidden="true" />
           {[
             ['image', 'Image', 'Картинка как есть', 'image'],
             ['mask', 'Alpha mask', 'Только прозрачность: видно, где проблемы с альфа-каналом', 'maskView'],
