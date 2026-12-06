@@ -84,8 +84,21 @@ const PATHS = {
       <path d="M8 11V7a4 4 0 0 1 7.5-2" />
     </>
   ),
-  flipH: <path d="M12 3v18M9 7l-5 5 5 5zM15 7l5 5-5 5z" />,
-  flipV: <path d="M3 12h18M7 9l5-5 5 5zM7 15l5 5 5-5z" />,
+  // отражение: пунктирная ось + треугольник-оригинал (залит) и его зеркальная копия (контур)
+  flipH: (
+    <>
+      <path d="M12 2v3M12 9.5v3M12 17v3" />
+      <path d="M9 6L3 18h6z" fill="currentColor" />
+      <path d="M15 6l6 12h-6z" />
+    </>
+  ),
+  flipV: (
+    <>
+      <path d="M2 12h3M9.5 12h3M17 12h3" />
+      <path d="M6 9L18 3v6z" fill="currentColor" />
+      <path d="M6 15l12 6v-6z" />
+    </>
+  ),
   rotateCcw: <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />,
   rotateCw: <path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" />,
   reset: <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v4l3 2" />,
