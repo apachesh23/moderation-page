@@ -75,7 +75,7 @@ button, input, select { font: inherit; color: inherit; }
    Первые две колонки уже (короткие значения: самый длинный статус ReadyForModeration, SKU), третья шире. */
 /* последние две колонки (Комментарий для БП и таблица размеров) — по ширине таблицы: ячейки под 123.45;
    сэкономленное место — средней колонке (Category / Notes / Name) */
-:root { --ph-cols: minmax(0, .8fr) minmax(0, .62fr) minmax(0, 1.6fr) 210px 210px; }
+:root { --ph-cols: minmax(0, .8fr) minmax(0, .62fr) minmax(0, 1.6fr) 244px 244px; }
 .ph-grid { display: grid; grid-template-columns: var(--ph-cols); gap: var(--gap); align-items: start; }
 /* левая часть (ряды 2–4) и её ряды — на тех же колонках (subgrid), границы совпадают с рядом 1 */
 .ph-left { grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; row-gap: var(--gap); min-width: 0; }
