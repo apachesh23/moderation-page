@@ -300,17 +300,4 @@
 .hov-head { display: flex; align-items: center; margin: -6px -6px 12px 0; }
 .hov-title { font-size: 13px; font-weight: 600; color: var(--text); }
 .hov-head .ed-icon-btn { margin-left: auto; }
-.hov-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.hov-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
-.hov-thumb { flex: none; display: grid; place-items: center; width: 56px; height: 48px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.hov-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.hov-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; color: var(--text); }
-.hov-sub { font-size: 12px; color: var(--text-muted); }
-.hov-status { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
-.hov-status .pk-dot { margin-top: 0; }
-.hov-empty, .hov-note { font-size: 12.5px; color: var(--text-muted); }
-.hov-note { margin-top: 10px; }
-.hov-examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.hov-ex { margin: 0; display: grid; gap: 6px; }
-.hov-ex-img { display: grid; place-items: center; height: 120px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); overflow: hidden; }
-.hov-ex figcaption { font-size: 12px; color: var(--text-muted); }
+.hov-empty { padding: 24px 0; text-align: center; font-size: 12.5px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 8px; }

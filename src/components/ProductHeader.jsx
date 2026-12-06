@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { AdditionalProperties } from './AdditionalProperties.jsx';
 import { CopyMenu } from './CopyMenu.jsx';
@@ -9,8 +9,6 @@ import { StickyProductBar } from './StickyProductBar.jsx';
 import { TagButton } from './TagPicker.jsx';
 import { Tooltip } from './Tooltip.jsx';
 import { HeaderOverlay } from './HeaderOverlay.jsx';
-import { Thumb } from './editor/Thumb.jsx';
-import { getSimilar } from '../data/similar.js';
 import { useLab } from '../lab/LabContext.jsx';
 import { useProduct } from '../data/useProduct.js';
 import { useDims } from '../data/DimsContext.jsx';
@@ -61,8 +59,6 @@ export function ProductHeader() {
   const exBtnRef = useRef(null);
   const apBtnRef = useRef(null);
   const apOpen = panel === 'ap';
-  // товары с тем же именем (мок: тот же товар у других локалей)
-  const sameNameItems = useMemo(() => getSimilar(product).approved.slice(0, 1), [product]);
   const headerRef = useRef(null);
 
   return (
@@ -76,7 +72,7 @@ export function ProductHeader() {
         </a>
         <button ref={sameBtnRef} type="button" className={`btn ${panel === 'same' ? 'is-on' : ''}`} aria-expanded={panel === 'same'} onClick={() => togglePanel('same')}>
           Products with same name
-          <span className="count-badge">{sameNameItems.length}</span>
+          <span className="count-badge">1</span>
         </button>
         <span className="ph-divider" />
         <button ref={exBtnRef} type="button" className="disclosure-btn" aria-expanded={panel === 'examples'} onClick={() => togglePanel('examples')}>
@@ -98,46 +94,12 @@ export function ProductHeader() {
 
       <div className="ap-anchor">
         <AdditionalProperties open={apOpen} onClose={closePanel} toggleRef={apBtnRef} />
-        {/* товары с тем же именем — поверх шапки */}
-        <HeaderOverlay open={panel === 'same'} onClose={closePanel} toggleRef={sameBtnRef} title={`Products with same name · ${sameNameItems.length}`}>
-          {sameNameItems.length ? (
-            <ul className="hov-list">
-              {sameNameItems.map((it) => (
-                <li key={it.id} className="hov-row">
-                  <span className="hov-thumb">
-                    <Thumb src={it.src} size={48} />
-                  </span>
-                  <span className="hov-main">
-                    <span className="hov-name">{it.title}</span>
-                    <span className="hov-sub">{it.locale}</span>
-                  </span>
-                  <span className="hov-status">
-                    <span className="pk-dot pk-dot--green" /> Approved
-                  </span>
-                  <a href="#" className="btn btn--xs" onClick={(e) => e.preventDefault()}>
-                    <Icon name="external" size={13} />
-                    Open
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="hov-empty">Других товаров с таким именем нет</div>
-          )}
+        {/* панели поверх шапки — в макете пустые (содержимое не описано) */}
+        <HeaderOverlay open={panel === 'same'} onClose={closePanel} toggleRef={sameBtnRef} title="Products with same name">
+          <div className="hov-empty">Содержимое панели — уточнить</div>
         </HeaderOverlay>
-        {/* примеры продукта — поверх шапки (содержимое в моке условное, уточнить) */}
         <HeaderOverlay open={panel === 'examples'} onClose={closePanel} toggleRef={exBtnRef} title="Product Examples">
-          <div className="hov-examples">
-            {product.images.slice(0, 4).map((img, i) => (
-              <figure key={img.id} className="hov-ex">
-                <span className="hov-ex-img">
-                  <Thumb src={img.src} size={120} />
-                </span>
-                <figcaption>Example {i + 1} · .{img.ext}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <div className="hov-note">Мок: какие именно примеры здесь показываются — уточнить.</div>
+          <div className="hov-empty">Содержимое панели — уточнить</div>
         </HeaderOverlay>
       </div>
 
