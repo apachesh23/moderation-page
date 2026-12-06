@@ -29,9 +29,16 @@ export function RedoModal({ image, onClose, onConfirm }) {
         </header>
 
         <div className="modal-body redo">
-          <div className="redo-preview">
-            <Thumb src={image.src} size={120} />
-          </div>
+          {/* превью + под ним формат и размер */}
+          <figure className="redo-fig">
+            <div className="redo-preview">
+              <Thumb src={image.src} size={120} />
+            </div>
+            <figcaption className="redo-cap">
+              .{image.ext}
+              {image.size && <span> · {image.size}</span>}
+            </figcaption>
+          </figure>
           <div className="redo-info">
             <div className="redo-file" title={file}>
               {file}
