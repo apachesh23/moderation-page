@@ -126,6 +126,7 @@ export function ProductHeader() {
           value={f.bpComments}
           onChange={upd('bpComments')}
           multiple
+          chipMode="chips"
           search
           popWidth={420}
           align="right"
