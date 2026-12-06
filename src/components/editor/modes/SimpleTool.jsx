@@ -45,7 +45,7 @@ export function SimpleTool({ ctx }) {
     ys: [0, H, ...(bounds ? [bounds.y - area.y, bounds.y + bounds.h - area.y] : []), ...(ctx.guides?.h ?? []).map((y) => y - area.y)],
   };
   const withSnap = (ev, rect, edges) => {
-    if (ratio || !ctx.snapActive(ev)) { // магнит: кнопка «Магнит» XOR Shift
+    if (ratio || !ctx.snapActive(ev)) { // магнит: кнопка «Магнит» XOR Ctrl
       setGuides([]);
       return rect;
     }

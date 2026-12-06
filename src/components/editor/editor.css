@@ -596,3 +596,6 @@
 .hk-plus { font-size: 11px; color: var(--text-faint); }
 .hk-keys kbd { min-width: 22px; padding: 2px 6px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); font: 600 11.5px/16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); text-align: center; white-space: nowrap; }
 @media (max-width: 560px) { .hk-sec li { grid-template-columns: 1fr; gap: 4px; } }
+
+/* магнит включён временно (зажат Ctrl) — пунктирная рамка, чтобы отличать от постоянного */
+.ed-guides-btn.is-temp.is-on { box-shadow: inset 0 0 0 1px var(--accent); outline: 1px dashed var(--accent); outline-offset: 1px; }

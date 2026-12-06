@@ -97,8 +97,9 @@ export function EditorWorkspace() {
       }
       return !v;
     });
-  // магнит: включён постоянно или нет (кнопка после направляющих, клавиша Q), запоминается в браузере.
-  // Выключен — Shift при перетаскивании включает магнит; включён — Shift временно выключает (как в Figma / Photoshop)
+  // магнит: включён постоянно или нет (кнопка после направляющих), запоминается в браузере.
+  // Зажатый Ctrl (⌘) — магнит наоборот: выключен → работает, пока держишь; включён → выключен, пока держишь.
+  // Пока Ctrl зажат, кнопка показывает действующее состояние (загорается / гаснет). Shift — только ограничения (ось, шаг угла).
   const [snap, setSnap] = useState(() => {
     try {
       return localStorage.getItem('moderation-snap') === 'on';
@@ -115,6 +116,20 @@ export function EditorWorkspace() {
       }
       return !v;
     });
+  const [ctrlHeld, setCtrlHeld] = useState(false);
+  useEffect(() => {
+    const down = (e) => (e.key === 'Control' || e.key === 'Meta') && setCtrlHeld(true);
+    const up = (e) => (e.key === 'Control' || e.key === 'Meta') && setCtrlHeld(false);
+    const blur = () => setCtrlHeld(false);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+    };
+  }, []);
   const [display, setDisplay] = useState(() => {
     try {
       return localStorage.getItem('moderation-canvas-display') === 'mask' ? 'mask' : 'image';
@@ -297,9 +312,6 @@ export function EditorWorkspace() {
     } else if (e.code === 'KeyR' && !e.shiftKey) {
       e.preventDefault();
       toggleGuides();
-    } else if (e.code === 'KeyQ' && !e.shiftKey) {
-      e.preventDefault();
-      toggleSnap();
     } else if (e.code === 'KeyM' && !e.shiftKey) {
       e.preventDefault();
       changeDisplay(display === 'mask' ? 'image' : 'mask');
@@ -354,16 +366,29 @@ export function EditorWorkspace() {
             <Icon name="guides" size={16} />
           </button>
         </Tooltip>
-        <Tooltip
-          text={snap ? 'Магнит включён' : 'Магнит выключен'}
-          hint={snap ? 'Shift при перетаскивании — временно без магнита' : 'Shift при перетаскивании — временно с магнитом'}
-          keys={['Q']}
-          placement="bottom"
-        >
-          <button type="button" className={`ed-icon-btn ed-guides-btn ${snap ? 'is-on' : ''}`} aria-pressed={snap} aria-label="Snap" onClick={() => toggleSnap()}>
-            <Icon name="magnet" size={16} />
-          </button>
-        </Tooltip>
+        {/* магнит: в режимах с привязкой Ctrl показывает действующее состояние (snap XOR Ctrl) */}
+        {(() => {
+          const magnetMode = ['crop', 'simple', 'measure', 'room'].includes(mode);
+          const live = magnetMode && ctrlHeld ? !snap : snap;
+          return (
+            <Tooltip
+              text={snap ? 'Магнит включён' : 'Магнит выключен'}
+              hint={snap ? 'Зажать Ctrl — временно без магнита' : 'Зажать Ctrl — магнит, пока держишь'}
+              keys={['Ctrl']}
+              placement="bottom"
+            >
+              <button
+                type="button"
+                className={`ed-icon-btn ed-guides-btn ${live ? 'is-on' : ''} ${magnetMode && ctrlHeld ? 'is-temp' : ''}`}
+                aria-pressed={snap}
+                aria-label="Snap"
+                onClick={() => toggleSnap()}
+              >
+                <Icon name="magnet" size={16} />
+              </button>
+            </Tooltip>
+          );
+        })()}
         </div>
 
         <div className="ed-modes" role="tablist" aria-label="Editor mode">

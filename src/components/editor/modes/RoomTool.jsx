@@ -149,7 +149,7 @@ export function RoomTool({ ctx }) {
           // угол — свободно, в пределах картинки
           let q = { x: clamp(p.x, 0, frame.w), y: clamp(p.y, 0, frame.h) };
           const g = [];
-          // магнит к направляющим: кнопка «Магнит» XOR Shift; Shift ещё и выравнивает по другим углам (ниже)
+          // магнит к направляющим: кнопка «Магнит» XOR Ctrl; Shift — выравнивание по другим углам (ниже)
           if (ctx.snapActive(ev)) {
             const tolG = GUIDE_SNAP_PX * inv;
             const nearG = (v, list) => list.reduce((best, t) => (Math.abs(t - v) <= tolG && (best === null || Math.abs(t - v) < Math.abs(best - v)) ? t : best), null);

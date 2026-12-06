@@ -479,8 +479,8 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
     },
     // направляющие (px кадра): инструменты режимов примагничиваются к ним; скрытые — не мешают
     guides: showGuides ? guides : { h: [], v: [] },
-    // магнит при перетаскивании: кнопка «Магнит» (snap) XOR Shift
-    snapActive: (ev) => snap !== !!ev.shiftKey,
+    // магнит при перетаскивании: кнопка «Магнит» (snap) XOR зажатый Ctrl / ⌘
+    snapActive: (ev) => snap !== !!(ev.ctrlKey || ev.metaKey),
     startDrag: (onMove, onUp) => {
       gestureRef.current = 'pending'; // всё, что поменяется до отпускания, — один шаг истории
       const up = (ev) => {
