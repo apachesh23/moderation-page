@@ -3,8 +3,8 @@ import { Icon } from '../Icon.jsx';
 import { Thumb } from './Thumb.jsx';
 
 /*
- * Подтверждение Manual re-do: отправка изображения на таск Image Background Removal.
- * В оригинале был простой alert. Здесь превью картинки, её данные и явное подтверждение.
+ * Подтверждение Manual re-do: картинка уходит на таск Image Background Removal, продукт получает статус New.
+ * Компактно: миниатюра, имя файла, что произойдёт, две кнопки.
  */
 export function RedoModal({ image, onClose, onConfirm }) {
   const confirmRef = useRef(null);
@@ -20,9 +20,9 @@ export function RedoModal({ image, onClose, onConfirm }) {
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="redo-title">
+      <div className="modal redo-modal" role="dialog" aria-modal="true" aria-labelledby="redo-title">
         <header className="modal-head">
-          <h2 id="redo-title">Send to Image Background Removal</h2>
+          <h2 id="redo-title">Manual re-do</h2>
           <button type="button" className="ed-icon-btn" aria-label="Close" onClick={onClose}>
             <Icon name="x" size={16} />
           </button>
@@ -30,26 +30,30 @@ export function RedoModal({ image, onClose, onConfirm }) {
 
         <div className="modal-body redo">
           <div className="redo-preview">
-            <Thumb src={image.src} size={220} />
+            <Thumb src={image.src} size={88} />
           </div>
           <div className="redo-info">
-            <p className="redo-text">
-              Изображение будет отправлено на таск <b>Image Background Removal</b>. Результат появится в списке изображений после обработки.
-            </p>
-            <dl className="redo-meta">
-              <div><dt>File</dt><dd title={file}>{file}</dd></div>
-              <div><dt>Format</dt><dd>.{image.ext}</dd></div>
-              <div><dt>Size</dt><dd>{image.size}</dd></div>
-              {image.original && <div><dt>Mark</dt><dd>Original</dd></div>}
-            </dl>
+            <div className="redo-file" title={file}>
+              {file}
+            </div>
+            <ul className="redo-steps">
+              <li>
+                Изображение уйдёт на таск <b>Image Background Removal</b>
+              </li>
+              <li>
+                Продукт получит статус <b>New</b>
+              </li>
+            </ul>
           </div>
         </div>
 
         <footer className="modal-foot">
-          <button type="button" className="btn" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
           <button ref={confirmRef} type="button" className="btn btn--primary" onClick={onConfirm}>
             <Icon name="redo" size={14} />
-            Send to Background Removal
+            Send
           </button>
         </footer>
       </div>
