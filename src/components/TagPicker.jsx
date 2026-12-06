@@ -62,7 +62,6 @@ export function TagsModal({ value, onPick, onClose }) {
       <div className="modal tags-modal" role="dialog" aria-modal="true" aria-labelledby="tags-title">
         <header className="modal-head">
           <h2 id="tags-title">Tags</h2>
-          <span className="tags-hint">Можно выбрать один тег</span>
           <button type="button" className="ed-icon-btn" aria-label="Close" onClick={onClose}>
             <Icon name="x" size={16} />
           </button>
