@@ -12,14 +12,15 @@ import { Icon } from './Icon.jsx';
 export const TAG_GROUPS = [
   {
     title: 'Gender',
-    // две колонки, построчно: слева — основные, справа напротив — unisex-вариант (null — пустая клетка)
-    //   Male   |
+    // две колонки, построчно: слева — основные (сначала Male / Female / Unisex), справа напротив — unisex-вариант
+    // (null — пустая клетка). Всего 11 тегов, как в оригинале.
+    //   Male   | UnisexM
     //   Female | UnisexF
+    //   Unisex | Custom
     //   Boy    | UnisexB
     //   Girl   | UnisexG
     //   Infant |
-    //   Unisex | Custom
-    tags: ['Male', null, 'Female', 'UnisexF', 'Boy', 'UnisexB', 'Girl', 'UnisexG', 'Infant', null, 'Unisex', 'Custom'],
+    tags: ['Male', 'UnisexM', 'Female', 'UnisexF', 'Unisex', 'Custom', 'Boy', 'UnisexB', 'Girl', 'UnisexG', 'Infant', null],
   },
 ];
 
