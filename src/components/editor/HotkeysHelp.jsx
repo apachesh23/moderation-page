@@ -6,13 +6,13 @@ import { HOTKEY_TABS } from './hotkeys.js';
 
 /*
  * Горячие клавиши: кнопка «⌨» в правом нижнем углу холста (или клавиша ?) открывает окно.
- * Вкладки: «Общие» и по режимам; при открытии выбрана вкладка текущего режима редактора.
+ * Вкладки: General и по режимам; при открытии выбрана вкладка текущего режима редактора.
  * Внутри вкладки — секции; строка = клавиши (kbd) + что делает. Esc / клик вне окна / крестик — закрыть.
  */
 export function HotkeysHelp({ open, onToggle, onClose, mode }) {
   return (
     <div className="hk">
-      <Tooltip text="Горячие клавиши" keys={['?']}>
+      <Tooltip text="Keyboard shortcuts" keys={['?']}>
         <button type="button" className={`hk-btn ${open ? 'is-on' : ''}`} aria-haspopup="dialog" aria-label="Keyboard shortcuts" onClick={onToggle}>
           <Icon name="keyboard" size={16} />
         </button>
@@ -43,17 +43,17 @@ function HotkeysModal({ mode, onClose }) {
       <div className="modal hk-modal" role="dialog" aria-modal="true" aria-labelledby="hk-title">
         <header className="modal-head">
           <Icon name="keyboard" size={17} />
-          <h2 id="hk-title">Горячие клавиши</h2>
+          <h2 id="hk-title">Keyboard shortcuts</h2>
           <button type="button" className="ed-icon-btn" aria-label="Close" onClick={onClose}>
             <Icon name="x" size={16} />
           </button>
         </header>
 
-        <div className="hk-tabs" role="tablist" aria-label="Разделы">
+        <div className="hk-tabs" role="tablist" aria-label="Sections">
           {HOTKEY_TABS.map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`hk-tab ${tab === t.id ? 'on' : ''}`} onClick={() => setTab(t.id)}>
               {t.title}
-              {t.modes?.includes(mode) && <span className="hk-tab-dot" title="Текущий режим" />}
+              {t.modes?.includes(mode) && <span className="hk-tab-dot" title="Current mode" />}
             </button>
           ))}
         </div>
