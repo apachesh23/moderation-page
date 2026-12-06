@@ -80,7 +80,7 @@ export function EditorWorkspace() {
   const [mode, setMode] = useState('measure');
   const [canvasColor, setCanvasColor] = useState(loadCanvasColor);
   // вид картинки на холсте: как есть / чёрно-белая маска
-  // направляющие: показать / скрыть (кнопка после Image / Alpha mask, клавиша ;), запоминается в браузере
+  // направляющие: показать / скрыть (кнопка после Image / Alpha mask, клавиша R — Rulers), запоминается в браузере
   const [showGuides, setShowGuides] = useState(() => {
     try {
       return localStorage.getItem('moderation-guides') !== 'off';
@@ -276,7 +276,7 @@ export function EditorWorkspace() {
       // X, как в Photoshop: два последних цвета фона меняются местами
       e.preventDefault();
       changeCanvasColor(swapCanvasColor(canvasColor));
-    } else if (e.code === 'Semicolon' && !e.shiftKey) {
+    } else if (e.code === 'KeyR' && !e.shiftKey) {
       e.preventDefault();
       toggleGuides();
     } else if (e.code === 'KeyM' && !e.shiftKey) {
@@ -326,7 +326,7 @@ export function EditorWorkspace() {
             </Tooltip>
           ))}
         </div>
-        <Tooltip text={showGuides ? 'Скрыть направляющие' : 'Показать направляющие'} hint="Тянуть с верхнего / левого края холста" keys={[';']} placement="bottom">
+        <Tooltip text={showGuides ? 'Скрыть направляющие' : 'Показать направляющие'} hint="Тянуть с верхнего / левого края холста" keys={['R']} placement="bottom">
           <button type="button" className={`ed-icon-btn ${showGuides ? 'is-on' : ''}`} aria-pressed={showGuides} aria-label="Guides" onClick={() => toggleGuides()}>
             <Icon name="guides" size={16} />
           </button>
