@@ -515,16 +515,6 @@
 .hk { position: absolute; z-index: 21; right: 12px; bottom: 12px; }
 .hk-btn { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: var(--surface); color: var(--text-muted); box-shadow: 0 2px 8px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.06); cursor: pointer; }
 .hk-btn:hover, .hk-btn.is-on { color: var(--text); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
-.hk-pop { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(560px, calc(100vw - 48px)); max-height: min(520px, 70vh); overflow: auto; padding: 6px 14px 14px; border-radius: 12px; background: var(--surface); box-shadow: 0 12px 36px rgba(15,23,42,.18), 0 0 0 1px rgba(0,0,0,.06); cursor: default; }
-.hk-head { position: sticky; top: 0; display: flex; align-items: center; padding: 6px 0 8px; background: var(--surface); font-size: 13px; font-weight: 600; color: var(--text); }
-.hk-head .ed-icon-btn { margin-left: auto; }
-.hk-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
-.hk-group h4 { margin: 0 0 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
-.hk-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-.hk-group li { display: grid; grid-template-columns: 86px 1fr; align-items: start; gap: 8px; font-size: 12.5px; color: var(--text-2); line-height: 1.35; }
-.hk-keys { display: flex; flex-wrap: wrap; gap: 3px; }
-.hk-keys kbd { min-width: 20px; padding: 1px 5px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); font: 600 11px/16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); text-align: center; }
-@media (max-width: 640px) { .hk-groups { grid-template-columns: 1fr; } }
 /* Mask: закраска от стрелки Size 0 вверх / вниз — стрелка + маленькая метка S0 */
 .mask-s0 { position: relative; }
 .mask-s0-tag { position: absolute; right: 2px; bottom: 2px; padding: 0 2px; border-radius: 3px; background: var(--surface); font-size: 8.5px; font-weight: 700; line-height: 10px; color: var(--text-muted); }
@@ -586,3 +576,23 @@
 /* кнопка направляющих: включено — голубая подложка + синяя рамка, выключено — обычная серая */
 .ed-guides-btn.is-on { background: var(--accent-tint); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-border); }
 .ed-guides-btn.is-on:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* ---------- окно горячих клавиш (HotkeysHelp): модал с вкладками ---------- */
+.hk-modal { width: min(640px, 100%); height: min(560px, calc(100vh - 32px)); }
+.hk-modal .modal-head svg { color: var(--text-muted); }
+.hk-modal .modal-head h2 { margin-left: 2px; }
+.hk-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.hk-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; cursor: pointer; }
+.hk-tab:hover { color: var(--text); }
+.hk-tab.on { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
+.hk-tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.hk-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding: 16px 20px 20px; }
+.hk-sec h3 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+.hk-sec ul { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.hk-sec li { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 12px; font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.hk-sec li + li { border-top: 1px solid var(--border); }
+.hk-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.hk-key-wrap { display: inline-flex; align-items: center; gap: 4px; }
+.hk-plus { font-size: 11px; color: var(--text-faint); }
+.hk-keys kbd { min-width: 22px; padding: 2px 6px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); font: 600 11.5px/16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); text-align: center; white-space: nowrap; }
+@media (max-width: 560px) { .hk-sec li { grid-template-columns: 1fr; gap: 4px; } }

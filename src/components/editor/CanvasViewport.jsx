@@ -687,7 +687,7 @@ export function CanvasViewport({ side, caption, emptyLabel, onDropImage, preview
       )}
 
       {/* горячие клавиши — свободный правый нижний угол холста */}
-      <HotkeysHelp open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} onClose={closeHelp} />
+      <HotkeysHelp open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} onClose={closeHelp} mode={mode} />
 
       {side && (
         <div className="ed-zoom ed-zoom--float" role="group" aria-label="Zoom">
