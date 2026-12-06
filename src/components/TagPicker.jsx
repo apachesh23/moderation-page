@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Icon } from './Icon.jsx';
 
 /*
- * Теги товара — по группам: Gender, ProductKind, RoomViewLayout (как в оригинале).
+ * Теги товара — по группам: Gender, RoomViewLayout, ProductKind (все — в две колонки).
  * В оригинале — чекбоксы, но работают как переключатель: в каждой группе можно выбрать один тег.
  *   value — { Gender: 'Male', ProductKind: 'Bracelet', RoomViewLayout: '' } ('' / нет ключа — не выбран).
  *   TagButton — выбранные теги одной кнопкой («Male · Bracelet»); клик открывает окно (кнопки Edit нет).
@@ -51,8 +51,8 @@ export const TAG_GROUPS = [
     cols: 2,
     tags: ['Male', 'UnisexM', 'Female', 'UnisexF', 'Unisex', 'Custom', 'Boy', 'UnisexB', 'Girl', 'UnisexG', 'Infant', null],
   },
-  { id: 'ProductKind', cols: 3, tags: PRODUCT_KIND, wide: REFERENCE_URLS },
-  { id: 'RoomViewLayout', cols: 3, tags: ['Bathroom', 'Bedroom', 'DiningRoom', 'LivingRoom', 'Office', 'Outdoor'] },
+  { id: 'RoomViewLayout', cols: 2, tags: ['Bathroom', 'Bedroom', 'DiningRoom', 'LivingRoom', 'Office', 'Outdoor'] },
+  { id: 'ProductKind', cols: 2, tags: PRODUCT_KIND, wide: REFERENCE_URLS },
 ];
 
 // подпись тега: у referenceItemUrl — адрес без протокола
@@ -147,7 +147,7 @@ export function TagsModal({ value, onChange, onClose }) {
                 {g.id}
                 {value[g.id] && <span className="tags-group-val">{tagLabel(value[g.id])}</span>}
               </h3>
-              <div className="tags-list" role="radiogroup" aria-labelledby={`tags-g-${g.id}`} style={{ '--tags-cols': query ? 3 : g.cols }}>
+              <div className="tags-list" role="radiogroup" aria-labelledby={`tags-g-${g.id}`} style={{ '--tags-cols': g.cols }}>
                 {(query ? g.tags.filter(Boolean) : g.tags).map((t, i) => (t ? option(g, t) : <span key={`empty${i}`} aria-hidden="true" />))}
                 {g.wide?.map((t) => option(g, t, true))}
               </div>
