@@ -89,7 +89,11 @@ button, input, select { font: inherit; color: inherit; }
 .ph-meta-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
 /* Tags · Published · Weight — одной строкой на две узкие колонки */
 /* растянут на обе узкие колонки: Weight упирается в правый край колонки SKU, промежутки делятся поровну */
-.ph-meta { grid-column: span 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; min-width: 0; }
+.ph-meta { grid-column: span 2; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; }
+/* ряд всегда в одну строку: тег сжимается и обрезается «…», Published и Weight не сжимаются */
+.ph-meta > .ph-meta-item { flex: none; }
+.ph-meta > .ph-meta-item:first-child { flex: 0 1 auto; min-width: 0; }
+.ph-meta .tag-btn { min-width: 0; max-width: 100%; }
 .ph-published { width: 72px; }
 /* карат: маленькое поле, единица внутри справа */
 .ph-weight { position: relative; width: 58px; }

@@ -271,7 +271,7 @@
 @media (prefers-reduced-motion: reduce) { .psb { transition: none; } }
 
 /* ---------- тег товара (TagPicker): клик по тегу открывает окно ---------- */
-.tag-btn { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font: inherit; font-size: 12px; font-weight: 500; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.tag-btn { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font: inherit; font-size: 12px; font-weight: 500; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
 .tag-btn svg { opacity: .55; }
 .tag-btn:hover { border-color: var(--border-strong); color: var(--text); }
 .tag-btn:hover svg { opacity: 1; }
@@ -285,7 +285,7 @@
 .tags-empty { padding: 24px 0; text-align: center; font-size: 13px; color: var(--text-muted); }
 .tags-opt-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tags-opt--wide { grid-column: 1 / -1; font-size: 12px; }
-.tag-btn-text { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-btn-text { min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tags-body { padding: 12px 16px 16px; }
 .tags-group + .tags-group { margin-top: 16px; }
 .tags-group h3 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
