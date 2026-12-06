@@ -82,6 +82,19 @@ export function TagButton({ value = {}, onChange, labelId }) {
 export function TagsModal({ value, onChange, onClose }) {
   const [q, setQ] = useState('');
   const searchRef = useRef(null);
+  const bodyRef = useRef(null);
+
+  // при открытии список прокручен к выбранному тегу: к самому нижнему из выбранных (обычно ProductKind —
+  // он в длинном списке); Gender и RoomViewLayout стоят выше и при этом чаще всего тоже видны
+  useEffect(() => {
+    const body = bodyRef.current;
+    const sel = body?.querySelectorAll('.tags-opt.on');
+    const el = sel?.[sel.length - 1];
+    if (!body || !el) return;
+    const b = body.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    body.scrollTop += r.top - b.top - (body.clientHeight - r.height) / 2;
+  }, []);
 
   useEffect(() => {
     searchRef.current?.focus();
@@ -140,7 +153,7 @@ export function TagsModal({ value, onChange, onClose }) {
           <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tags…" aria-label="Search tags" />
         </div>
 
-        <div className="modal-body tags-body">
+        <div className="modal-body tags-body" ref={bodyRef}>
           {groups.map((g) => (
             <section key={g.id} className="tags-group" aria-labelledby={`tags-g-${g.id}`}>
               <h3 id={`tags-g-${g.id}`}>
