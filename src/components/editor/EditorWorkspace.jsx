@@ -327,7 +327,7 @@ export function EditorWorkspace() {
           ))}
         </div>
         <Tooltip text={showGuides ? 'Скрыть направляющие' : 'Показать направляющие'} hint="Тянуть с верхнего / левого края холста" keys={['R']} placement="bottom">
-          <button type="button" className={`ed-icon-btn ${showGuides ? 'is-on' : ''}`} aria-pressed={showGuides} aria-label="Guides" onClick={() => toggleGuides()}>
+          <button type="button" className={`ed-icon-btn ed-guides-btn ${showGuides ? 'is-on' : ''}`} aria-pressed={showGuides} aria-label="Guides" onClick={() => toggleGuides()}>
             <Icon name="guides" size={16} />
           </button>
         </Tooltip>

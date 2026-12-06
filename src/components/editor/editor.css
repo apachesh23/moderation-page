@@ -577,3 +577,7 @@
 .ms-swap svg { color: #e5484d; }
 .ms-swap:disabled svg { color: inherit; }
 .ms-swap-t { font-variant-numeric: tabular-nums; }
+
+/* кнопка направляющих: включено — заметная (синий фон, белая иконка), выключено — обычная серая */
+.ed-guides-btn.is-on { background: var(--accent); color: #fff; }
+.ed-guides-btn.is-on:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, black); color: #fff; }
