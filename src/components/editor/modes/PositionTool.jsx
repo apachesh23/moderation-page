@@ -22,6 +22,8 @@ export const SILHOUETTE = {
   h: 312,
   ear: { x: 124, y: 152 },
   perCm: 8.5,
+  // зона для Fit (в единицах SVG): ухо, щека и шея — не вся голова, иначе продукт получается крошечным
+  focus: { x: 74, y: 104, w: 100, h: 100 },
 };
 const BG_KEY = 'moderation-position-bg';
 export function loadPositionBg() {
@@ -85,11 +87,16 @@ export function silhouetteRect(anchor, ppc) {
 }
 
 // сцена для Fit: точка — в центре холста, вписываются сам продукт (кроп ∩ габарит пикселей, без пустых полей картинки)
-// и (если включён) силуэт
+// и (если включён силуэт) зона вокруг уха
 export function positionScene({ edit, bounds, frame, dims, bg }) {
   const anchor = positionAnchor(edit, frame);
   const rects = [productRect(edit, bounds, frame)];
-  if (bg === 'silhouette') rects.push(silhouetteRect(anchor, pxPerCm(edit, bounds, frame, dims)));
+  if (bg === 'silhouette') {
+    const r = silhouetteRect(anchor, pxPerCm(edit, bounds, frame, dims));
+    const k = r.w / SILHOUETTE.w;
+    const f = SILHOUETTE.focus;
+    rects.push({ x: r.x + f.x * k, y: r.y + f.y * k, w: f.w * k, h: f.h * k });
+  }
   return { anchor, rects };
 }
 
