@@ -84,10 +84,11 @@ export function silhouetteRect(anchor, ppc) {
   return { x: anchor.x - SILHOUETTE.ear.x * s, y: anchor.y - SILHOUETTE.ear.y * s, w: SILHOUETTE.w * s, h: SILHOUETTE.h * s };
 }
 
-// сцена для Fit: точка — в центре холста, вписываются продукт и (если включён) силуэт
+// сцена для Fit: точка — в центре холста, вписываются сам продукт (кроп ∩ габарит пикселей, без пустых полей картинки)
+// и (если включён) силуэт
 export function positionScene({ edit, bounds, frame, dims, bg }) {
   const anchor = positionAnchor(edit, frame);
-  const rects = [edit.crop ?? { x: 0, y: 0, w: frame.w, h: frame.h }];
+  const rects = [productRect(edit, bounds, frame)];
   if (bg === 'silhouette') rects.push(silhouetteRect(anchor, pxPerCm(edit, bounds, frame, dims)));
   return { anchor, rects };
 }
